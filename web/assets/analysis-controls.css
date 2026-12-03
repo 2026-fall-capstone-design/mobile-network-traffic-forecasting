@@ -1,0 +1,131 @@
+/* Native research settings, with a single row-level divider instead of panels. */
+.analysis-settings {
+  --settings-rule:#bdc7ba;
+  --settings-quiet:#45594d;
+  --settings-active:#305c48;
+  --settings-gap:clamp(16px,2.5vw,38px);
+  display:grid;
+  grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);
+  gap:0 clamp(34px,5.1vw,84px);
+  border-block-start:1px solid var(--settings-rule);
+  padding-block:clamp(17px,2.1vw,30px) 0;
+}
+.analysis-group {
+  min-inline-size:0;
+  margin:0;
+  padding:0;
+  border:0;
+}
+.analysis-group legend {
+  display:block;
+  max-inline-size:100%;
+  padding:0;
+  margin-block:0 clamp(14px,1.45vw,21px);
+  color:var(--settings-quiet);
+  font:400 11px/1.3 var(--mono);
+  letter-spacing:.065em;
+  text-transform:uppercase;
+}
+.analysis-fields {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  column-gap:var(--settings-gap);
+}
+.analysis-chart .analysis-fields { grid-template-columns:minmax(0,.63fr) minmax(0,1fr); }
+.analysis-field {
+  display:flex;
+  flex-direction:column;
+  min-inline-size:0;
+  color:var(--settings-quiet);
+  font:650 12px/1.32 var(--font);
+}
+.analysis-field > span { display:block; }
+.analysis-field :is(select,input) {
+  display:block;
+  width:100%;
+  min-width:0;
+  min-height:46px;
+  margin:0;
+  padding:0 2px;
+  border:0;
+  border-bottom:1px solid var(--settings-rule);
+  border-radius:0;
+  background-color:transparent;
+  color:var(--ink);
+  font:720 clamp(15px,1.17vw,18px)/1.3 var(--font);
+  letter-spacing:-.025em;
+  text-overflow:ellipsis;
+  transition:border-color 150ms ease, background-color 150ms ease;
+}
+.analysis-field input:is([inputmode="numeric"],[type="datetime-local"]) { font-variant-numeric:tabular-nums; }
+/* A matching chevron leaves the browser's select, options, and picker intact. */
+.analysis-field select {
+  appearance:none;
+  padding-inline:2px 22px;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' width='16' height='16' fill='none' stroke='%23305c48' stroke-width='1.5'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;
+  background-position:right 1px center;
+}
+@media (forced-colors:active) {
+  .analysis-field select { appearance:auto; background-image:none; padding-inline-end:8px; }
+}
+.analysis-field select option { font-weight:550; }
+.analysis-field :is(select,input):is(:hover,:focus-visible):not(:disabled) {
+  border-color:var(--settings-active);
+  background-color:#edf2ea;
+}
+.analysis-field :is(select,input):focus-visible,.analysis-reference:focus-visible {
+  outline-offset:2px;
+}
+.analysis-target {
+  min-width:0;
+  grid-column:1 / -1;
+  display:flex;
+  flex-wrap:wrap;
+  align-items:flex-end;
+  gap:5px clamp(16px,2vw,29px);
+  margin-top:clamp(18px,2.3vw,33px);
+}
+.analysis-target .analysis-field { flex:0 1 242px; }
+.analysis-target input[type="datetime-local"] {
+  color-scheme:light;
+  padding-inline:2px 4px;
+}
+.analysis-reference {
+  display:inline-flex;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:flex-start;
+  gap:4px 8px;
+  min-width:0;
+  min-height:44px;
+  padding:2px 0;
+  border:0;
+  background:none;
+  color:var(--settings-active);
+  text-align:left;
+  font:720 13px/1.35 var(--font);
+}
+.analysis-reference > svg { flex:none; }
+.analysis-reference #reference-label {
+  text-decoration:underline;
+  text-decoration-color:#8aab99;
+  text-underline-offset:.22em;
+}
+.analysis-reference #reference-detail { color:var(--settings-quiet); font-weight:500; }
+.analysis-reference:hover #reference-label { text-decoration-color:currentColor; }
+@media (max-width:1060px) {
+  .analysis-settings { grid-template-columns:minmax(0,1fr); row-gap:22px; }
+  .analysis-target { margin-top:1px; }
+}
+@media (max-width:610px) {
+  /* Long experiment and model names need a native full-width selection line. */
+  .analysis-research .analysis-fields { grid-template-columns:minmax(0,1fr); row-gap:10px; }
+  .analysis-field :is(select,input) { font-size:16px; }
+  .analysis-chart .analysis-fields { grid-template-columns:minmax(0,.64fr) minmax(0,1fr); }
+  .analysis-target .analysis-field { flex:1 1 100%; }
+  .analysis-target input[type="datetime-local"] { width:min(100%,290px); }
+}
+@media (prefers-reduced-motion:reduce) {
+  .analysis-field :is(select,input) { transition:none; }
+}

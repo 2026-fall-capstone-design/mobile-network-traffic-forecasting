@@ -3,37 +3,53 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#0a0a0a">
+  <meta name="theme-color" content="#161c1b">
   <meta name="description" content="Explore mobile network traffic forecasts, compare model performance, and review the dataset and evaluation setup. Explore ten-minute forecasts for 900 Milan cells.">
   <title>Traffic Lab | Mobile Network Traffic Forecasting</title>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-  <link rel="stylesheet" href="./assets/style.css">
   <script defer src="./assets/vendor/chart.umd.min.js"></script>
   <link rel="stylesheet" href="./assets/research-view.css">
   <link rel="stylesheet" href="./assets/research-map.css">
+  <link rel="stylesheet" href="./assets/style.css">
+  <link rel="stylesheet" href="./assets/atlas.css">
+  <link rel="stylesheet" href="./assets/playback.css">
+  <link rel="stylesheet" href="./assets/workflow.css">
+  <link rel="stylesheet" href="./assets/editorial.css">
+  <link rel="stylesheet" href="./assets/analysis-controls.css">
+  <link rel="stylesheet" href="./assets/analysis-picker.css">
+  <link rel="stylesheet" href="./assets/analysis-picker-art.css">
+  <link rel="stylesheet" href="./assets/journey.css">
+  <link rel="stylesheet" href="./assets/record-art.css">
+  <link rel="stylesheet" href="./assets/faq.css">
   <script defer src="./assets/research-map.js"></script>
   <script defer src="./assets/app.js"></script>
+  <script defer src="./assets/atlas.js"></script>
+  <script defer src="./assets/workflow.js"></script>
+  <script defer src="./assets/brief.js"></script>
+  <script defer src="./assets/journey.js"></script>
+  <script defer src="./assets/analysis-picker-art.js"></script>
+  <script defer src="./assets/analysis-picker.js"></script>
+  <script defer src="./assets/record-art.js"></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
 
-  <!-- Header (floats over the page) -->
+  <!-- Site navigation -->
   <header class="topbar">
     <div class="topbar-inner">
-      <a class="brand" href="./">TRAFFIC LAB</a>
+      <a class="brand" href="./"><span class="brand-type">TRAFFIC<span>LAB</span></span></a>
 
       <nav class="nav" aria-label="Main navigation">
         <a href="#about">Overview</a>
         <a href="#forecast-section">Forecasts</a>
-        <a href="#metrics-section">Model Performance</a>
-        <a href="#record-section">Dataset &amp; Evaluation</a>
+        <a href="#metrics-section" aria-label="Model Performance"><span class="nav-long">Model Performance</span><span class="nav-short" aria-hidden="true">Performance</span></a>
+        <a href="#record-section" aria-label="Dataset and Evaluation"><span class="nav-long">Dataset &amp; Evaluation</span><span class="nav-short" aria-hidden="true">Dataset</span></a>
       </nav>
 
       <div class="topbar-actions">
         <span class="team">2026 CAPSTONE</span>
         <a class="btn btn-ghost btn-sm repo-link"
            href="https://github.com/2026-fall-capstone-design/mobile-network-traffic-forecasting">
-          GitHub ↗
+          GitHub <svg class="external-arrow" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25" aria-hidden="true"><path d="M3 13 13 3M5 3h8v8"/></svg>
         </a>
       </div>
     </div>
@@ -41,148 +57,387 @@
 
   <main id="main">
 
-    <!-- Hero (light, full width) -->
-    <section class="section hero theme-light" aria-labelledby="hero-title">
-      <div class="wrap hero-grid">
-        <div class="hero-copy">
-          
-
-          <h1 id="hero-title">Forecast mobile network traffic.<br>Compare models.</h1>
-
-          <p class="lead">
-            Explore how model predictions compare with observed traffic
-            and evaluate forecasting performance across different models.
-          </p>
-
-          <p class="notice" id="dataset-notice">
-            Milan · 900 cells · 10-minute forecasts
-          </p>
-
+    <!-- Hero: standalone conceptual atlas. The measured map is in the analysis sections below. -->
+    <section class="section hero atlas-hero" aria-labelledby="hero-title">
+      <div class="wrap atlas-grid">
+        <div class="atlas-copy">
+          <h1 id="hero-title">
+            <span class="atlas-line"><span>Signals</span></span>
+            <span class="atlas-line"><em>ahead<span>.</span></em></span>
+          </h1>
+        </div>
+        <figure class="atlas-figure">
+          <div class="atlas-view">
+            <img class="atlas-fallback" src="./assets/images/atlas-fallback.svg" width="720" height="660" alt="A sculpted grid splitting into two matching conceptual plates">
+            <canvas class="atlas-scene" aria-hidden="true"></canvas>
+          </div>
+        </figure>
+        <div class="atlas-brief">
+          <p class="lead">Explore mobile traffic forecasts and compare predictions with observed activity.</p>
           <div class="cta-row">
-            <a class="btn btn-primary" href="#filters">Explore Results</a>
-            <a class="btn btn-ghost"
-               href="https://github.com/2026-fall-capstone-design/mobile-network-traffic-forecasting/blob/main/docs/research-protocol.md">
-              Evaluation Protocol ↗
-            </a>
+            <a class="btn btn-primary" href="#filters">Explore Results <svg class="atlas-cta-arrow" width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M4 4l11 11M15 6v9H6"/></svg></a>
           </div>
         </div>
-
-        <!-- Hero GIF -->
-<img
-  class="hero-gif"
-  src="./assets/images/hero.gif"
-  alt="Mobile network traffic visualization"
->
       </div>
     </section>
 
-    <!-- Overview (dark) -->
+    <!-- Standalone explanation; the measured plots start in the analysis workspace. -->
+    <section class="section forecast-method" id="method" aria-labelledby="method-title">
+      <div class="wrap brief-wrap">
+        <div class="method-intro">
+          <div>
+            <p class="eyebrow">Research in brief</p>
+            <h2 id="method-title">How we forecast</h2>
+          </div>
+          <div class="method-summary">
+            <p>We predict the next 10 minutes of mobile traffic in each Milan grid cell, then check the forecast against what happened.</p>
+          </div>
+        </div>
+        <figure class="forecast-method-plate" data-brief aria-label="Forecasting process schematic">
+          <ol class="brief-stages">
+            <li class="brief-stage brief-observe">
+              <svg viewBox="0 0 300 162" aria-hidden="true" focusable="false">
+                <defs><pattern id="brief-grid-cells" width="24" height="24" patternUnits="userSpaceOnUse">
+                  <path d="M24 0H0v24" class="brief-draft"/>
+                </pattern></defs>
+                <g transform="translate(44 14)">
+                  <rect width="192" height="96" fill="url(#brief-grid-cells)" class="brief-outline"/>
+                  <path class="brief-context-tiles" d="M48 24h24v24H48Zm24 24h24v24H72Zm48 0h24v24h-24Z"/>
+                  <rect x="96" y="24" width="24" height="24" class="brief-hot-fill"/>
+                  <rect x="93" y="21" width="30" height="30" class="brief-select-ring brief-cycle"/>
+                  <path d="M108 36v70m-57 14h115" class="brief-observe-guide"/>
+                  <circle cx="108" cy="36" r="3" fill="#faeadc"/>
+                  <rect class="brief-history-beat brief-cycle" style="--beat:0" x="51" y="113" width="10" height="15" rx="1"/><rect class="brief-history-beat brief-cycle" style="--beat:1" x="66" y="113" width="10" height="15" rx="1"/><rect class="brief-history-beat brief-cycle" style="--beat:2" x="81" y="113" width="10" height="15" rx="1"/><rect class="brief-history-beat brief-cycle" style="--beat:3" x="96" y="113" width="10" height="15" rx="1"/><rect class="brief-history-beat brief-cycle" style="--beat:4" x="111" y="113" width="10" height="15" rx="1"/><rect class="brief-history-beat brief-cycle" style="--beat:5" x="126" y="113" width="10" height="15" rx="1"/><rect class="brief-history-beat brief-cycle" style="--beat:6" x="141" y="113" width="10" height="15" rx="1"/><rect class="brief-history-beat brief-cycle" style="--beat:7" x="156" y="113" width="10" height="15" rx="1"/>
+                </g>
+              </svg>
+              <div class="brief-step-copy"><span>01</span><div><h3>Observe</h3><p>Read recent traffic in one cell</p></div></div>
+            </li>
+            <li class="brief-stage brief-predict">
+              <svg viewBox="0 0 300 162" aria-hidden="true" focusable="false">
+                <defs><pattern id="brief-context-hatch" patternUnits="userSpaceOnUse" width="6" height="6" patternTransform="rotate(42)">
+                  <path d="M0 0v6" stroke="var(--ink-schematic-hot)" stroke-opacity=".45"/>
+                </pattern></defs>
+                <path class="brief-draft" d="M29 54h247M29 120h247"/>
+                <path class="brief-axis" d="M29 87h246m-6-4 6 4-6 4"/>
+                <rect class="brief-context-bar brief-cycle" style="--sample:0" x="32" y="67" width="15" height="40" rx="1"/>
+                <rect class="brief-context-bar brief-cycle" style="--sample:1" x="54" y="67" width="15" height="40" rx="1"/>
+                <rect class="brief-context-bar brief-cycle" style="--sample:2" x="76" y="67" width="15" height="40" rx="1"/>
+                <rect class="brief-context-bar brief-cycle" style="--sample:3" x="98" y="67" width="15" height="40" rx="1"/>
+                <rect class="brief-context-bar brief-cycle" style="--sample:4" x="120" y="67" width="15" height="40" rx="1"/>
+                <rect class="brief-context-bar brief-cycle" style="--sample:5" x="142" y="67" width="15" height="40" rx="1"/>
+                <rect class="brief-context-bar brief-cycle" style="--sample:6" x="164" y="67" width="15" height="40" rx="1"/>
+                <rect class="brief-context-bar brief-cycle" style="--sample:7" x="186" y="67" width="15" height="40" rx="1"/>
+                <path class="brief-context-bracket" d="M32 124v6h169v-6"/>
+                <text x="116" y="148" text-anchor="middle" class="brief-context-label">8 OBSERVATIONS</text>
+                <rect x="224" y="67" width="33" height="40" rx="1" class="brief-future-slot"/>
+                <g class="brief-future-reveal brief-cycle">
+                  <rect x="224" y="67" width="33" height="40" rx="1" class="brief-future-fill"/>
+                  <path class="brief-future-arrow" d="M240 60V42m-6 6 6-6 6 6"/>
+                </g>
+                <text x="240" y="148" text-anchor="middle" class="brief-context-label">+10 MIN</text>
+              </svg>
+              <div class="brief-step-copy"><span>02</span><div><h3>Predict</h3><p>Look 10 minutes ahead</p></div></div>
+            </li>
+            <li class="brief-stage brief-compare">
+              <svg viewBox="0 0 300 162" aria-hidden="true" focusable="false">
+                <defs><pattern id="brief-compare-grid" width="24" height="23" patternUnits="userSpaceOnUse">
+                  <path d="M24 0H0v23" class="brief-draft"/>
+                </pattern></defs>
+                <path d="M26 23h247v110H26z" fill="url(#brief-compare-grid)"/>
+                <path class="brief-axis" d="M26 133h247"/>
+                <path class="brief-stroke" d="M26 114 69 91 113 101 156 52 194 65 235 39 273 31"/>
+                <path class="brief-hot-stroke brief-estimate" d="M26 116 69 80 113 92 156 78 194 65 235 49 273 47"/>
+                <path class="brief-compare-scan brief-cycle" d="M156 24v106"/>
+                <circle class="brief-ink-fill brief-actual-marker brief-cycle" cx="156" cy="52" r="4.7"/>
+                <circle class="brief-hot-fill brief-pred-marker brief-cycle" cx="156" cy="78" r="4.4"/>
+                <path class="brief-gap-bracket brief-cycle" pathLength="1" d="M163 52h18v26h-18"/>
+              </svg>
+              <div class="brief-step-copy"><span>03</span><div><h3>Compare</h3><p>See how far apart the values are</p></div></div>
+            </li>
+          </ol>
+        </figure>
+        <div class="method-note">
+          <p class="method-model">Each cell gets four RCTL forecasts, one from each way of grouping Milan’s cells. TabICLv2 uses past ratios of observed traffic to the average forecast to make two corrected forecasts. The final model blends both with a weighted average of the four RCTL forecasts, then subtracts a fixed amount.</p>
+          <a href="#record-section">Data and evaluation
+            <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M4 4l8 8m-6 0h6V6"/></svg>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Overview -->
     <section class="section about" id="about" aria-labelledby="about-title">
       <div class="wrap">
+        <div class="overview-intro">
         <p class="eyebrow">Overview</p>
 
         <h2 class="statement" id="about-title">
-          Understanding traffic through forecasting.
+          Explore the results
         </h2>
 
         <p class="about-text">
-          Recent traffic observations provide the context for predicting
-          future activity. This project examines how accurately different
-          models capture changes in network traffic.
+          Four views of the forecasts, from individual cells to model performance.
         </p>
 
-        <!-- Image slot: wide visual -->
-        <div class="overview-visual">
-          <img
-            src="./assets/images/traffic-lab-overview-pipeline.png"
-            alt="Data processing and traffic forecasting visualization"
-            loading="lazy">
         </div>
+        <figure class="overview-plate workflow-plate" data-workflow aria-label="Diagrams of the analysis views">
+          <ol class="wf-grid" role="list">
+            <li class="wf-step wf-step--times">
+              <div class="wf-stage">
+                <svg class="wf-art" viewBox="0 0 252 155" aria-hidden="true" focusable="false">
+<defs><clipPath id="wf-clip"><rect class="wf-clip" x="-36" y="16" width="64" height="110"/></clipPath></defs>
+<path class="wf-draft" d="M16 24h220m-220 22h220m-220 22h220m-220 22h220m-220 22h220M16 24v96m73-96v96m73-96v96m74-96v96"/>
+<g class="wf-trace-base">
+ <path class="wf-error-field" d="m16 99 34-10 28 4 32-25 33 5 30-20 29-3 34-24v-2l-34 17-29-7-30 20-33 25-32 5-28-6-34 17z"/>
+ <path class="wf-line-ink" d="m16 99 34-10 28 4 32-25 33 5 30-20 29-3 34-24"/>
+ <path class="wf-line-brass wf-predict" d="m16 96 34-17 28 6 32-5 33-25 30-20 29 7 34-17"/>
+</g>
+<g class="wf-trace-glow" clip-path="url(#wf-clip)">
+ <path class="wf-error-field" d="m16 99 34-10 28 4 32-25 33 5 30-20 29-3 34-24v-2l-34 17-29-7-30 20-33 25-32 5-28-6-34 17z"/>
+ <path class="wf-line-ink" d="m16 99 34-10 28 4 32-25 33 5 30-20 29-3 34-24"/>
+ <path class="wf-line-brass wf-predict" d="m16 96 34-17 28 6 32-5 33-25 30-20 29 7 34-17"/>
+</g>
+<g class="wf-measure">
+ <path d="M173 22v94" class="wf-axis"/>
+ <path d="M173 35h21m-21 18h21m-5-18v18" class="wf-line-brass"/>
+ <circle cx="173" cy="53" r="3" class="wf-actual-point"/>
+ <circle cx="173" cy="35" r="3" class="wf-forecast-point"/>
+</g>
+<path d="M16 137h17" class="wf-line-ink"/><text x="39" y="141" class="wf-id wf-id-subtle">ACTUAL</text>
+<path d="M126 137h17" class="wf-line-brass wf-predict"/><text x="149" y="141" class="wf-id wf-id-subtle">PREDICTED</text>
+</svg>
+              </div>
+              <div class="wf-label">
+                <h3><a href="#forecast-section">Forecast vs. Actual<svg width="19" height="19" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M3 10h13m-5-5 5 5-5 5"/></svg></a></h3>
+                <p>Compare observed and predicted traffic over time.</p>
+              </div>
+            </li>
+            <li class="wf-step wf-step--grid">
+              <div class="wf-stage">
+                <svg class="wf-art" viewBox="0 0 252 155" aria-hidden="true" focusable="false">
+<defs>
+ <clipPath id="wf-plane-mask"><path d="M30 82l96-41 96 41-96 41z"/></clipPath>
+ <linearGradient id="wf-plane-light"><stop offset="0" stop-color="#f6f1d7" stop-opacity="0"/><stop offset=".52" stop-color="#f6f1d7" stop-opacity=".72"/><stop offset="1" stop-color="#f6f1d7" stop-opacity="0"/></linearGradient>
+</defs>
+<path class="wf-shadow" d="M30 89l96-41 96 41-96 41z"/>
+<path class="wf-draft" d="M20 25h212M20 127h212M126 17v120"/>
+<path class="wf-construction" d="M31 91l95 40 95-40M46 106l80 34 80-34"/>
+<g class="wf-plane"><path class="wf-deck" d="M30 82l96-41 96 41v7l-96 41-96-41z"/>
+<path class="wf-deck-top" d="M30 82l96-41 96 41-96 41z"/>
+<polygon points="126,41 138,46.125 126,51.25 114,46.125" fill="rgba(62,100,81,0.34)" class="wf-cell"/>
+<polygon points="138,46.125 150,51.25 138,56.375 126,51.25" fill="rgba(62,100,81,0.39)" class="wf-cell"/>
+<polygon points="150,51.25 162,56.375 150,61.5 138,56.375" fill="rgba(62,100,81,0.32)" class="wf-cell"/>
+<polygon points="162,56.375 174,61.5 162,66.625 150,61.5" fill="rgba(62,100,81,0.23)" class="wf-cell"/>
+<polygon points="174,61.5 186,66.625 174,71.75 162,66.625" fill="rgba(62,100,81,0.21)" class="wf-cell"/>
+<polygon points="186,66.625 198,71.75 186,76.875 174,71.75" fill="rgba(62,100,81,0.28)" class="wf-cell"/>
+<polygon points="198,71.75 210,76.875 198,82 186,76.875" fill="rgba(62,100,81,0.37)" class="wf-cell"/>
+<polygon points="210,76.875 222,82 210,87.125 198,82" fill="rgba(62,100,81,0.38)" class="wf-cell"/>
+<polygon points="114,46.125 126,51.25 114,56.375 102,51.25" fill="rgba(62,100,81,0.38)" class="wf-cell"/>
+<polygon points="126,51.25 138,56.375 126,61.5 114,56.375" fill="rgba(62,100,81,0.21)" class="wf-cell"/>
+<polygon points="138,56.375 150,61.5 138,66.625 126,61.5" fill="rgba(62,100,81,0.33)" class="wf-cell"/>
+<polygon points="150,61.5 162,66.625 150,71.75 138,66.625" fill="rgba(62,100,81,0.55)" class="wf-cell"/>
+<polygon points="162,66.625 174,71.75 162,76.875 150,71.75" fill="rgba(62,100,81,0.36)" class="wf-cell"/>
+<polygon points="174,71.75 186,76.875 174,82 162,76.875" fill="rgba(62,100,81,0.32)" class="wf-cell"/>
+<polygon points="186,76.875 198,82 186,87.125 174,82" fill="rgba(62,100,81,0.46)" class="wf-cell"/>
+<polygon points="198,82 210,87.125 198,92.25 186,87.125" fill="rgba(62,100,81,0.24)" class="wf-cell"/>
+<polygon points="102,51.25 114,56.375 102,61.5 90,56.375" fill="rgba(62,100,81,0.30)" class="wf-cell"/>
+<polygon points="114,56.375 126,61.5 114,66.625 102,61.5" fill="rgba(62,100,81,0.32)" class="wf-cell"/>
+<polygon points="126,61.5 138,66.625 126,71.75 114,66.625" fill="rgba(62,100,81,0.50)" class="wf-cell"/>
+<polygon points="138,66.625 150,71.75 138,76.875 126,71.75" fill="rgba(62,100,81,0.45)" class="wf-cell"/>
+<polygon points="150,71.75 162,76.875 150,82 138,76.875" fill="rgba(62,100,81,0.62)" class="wf-cell"/>
+<polygon points="162,76.875 174,82 162,87.125 150,82" fill="rgba(62,100,81,0.38)" class="wf-cell"/>
+<polygon points="174,82 186,87.125 174,92.25 162,87.125" fill="rgba(62,100,81,0.50)" class="wf-cell"/>
+<polygon points="186,87.125 198,92.25 186,97.375 174,92.25" fill="rgba(62,100,81,0.19)" class="wf-cell"/>
+<polygon points="90,56.375 102,61.5 90,66.625 78,61.5" fill="rgba(62,100,81,0.20)" class="wf-cell"/>
+<polygon points="102,61.5 114,66.625 102,71.75 90,66.625" fill="rgba(62,100,81,0.51)" class="wf-cell"/>
+<polygon points="114,66.625 126,71.75 114,76.875 102,71.75" fill="rgba(62,100,81,0.41)" class="wf-cell"/>
+<polygon points="126,71.75 138,76.875 126,82 114,76.875" fill="rgba(62,100,81,0.55)" class="wf-cell"/>
+<polygon points="138,76.875 150,82 138,87.125 126,82" fill="rgba(62,100,81,0.73)" class="wf-cell"/>
+<polygon points="150,82 162,87.125 150,92.25 138,87.125" fill="rgba(62,100,81,0.41)" class="wf-cell"/>
+<polygon points="162,87.125 174,92.25 162,97.375 150,92.25" fill="rgba(62,100,81,0.45)" class="wf-cell"/>
+<polygon points="174,92.25 186,97.375 174,102.5 162,97.375" fill="rgba(62,100,81,0.40)" class="wf-cell"/>
+<polygon points="78,61.5 90,66.625 78,71.75 66,66.625" fill="rgba(62,100,81,0.17)" class="wf-cell"/>
+<polygon points="90,66.625 102,71.75 90,76.875 78,71.75" fill="rgba(62,100,81,0.30)" class="wf-cell"/>
+<polygon points="102,71.75 114,76.875 102,82 90,76.875" fill="rgba(62,100,81,0.55)" class="wf-cell"/>
+<polygon points="114,76.875 126,82 114,87.125 102,82" fill="rgba(62,100,81,0.68)" class="wf-cell"/>
+<polygon points="126,82 138,87.125 126,92.25 114,87.125" fill="rgba(62,100,81,0.56)" class="wf-cell"/>
+<polygon points="138,87.125 150,92.25 138,97.375 126,92.25" fill="rgba(62,100,81,0.38)" class="wf-cell"/>
+<polygon points="150,92.25 162,97.375 150,102.5 138,97.375" fill="rgba(62,100,81,0.35)" class="wf-cell"/>
+<polygon points="162,97.375 174,102.5 162,107.625 150,102.5" fill="rgba(62,100,81,0.42)" class="wf-cell"/>
+<polygon points="66,66.625 78,71.75 66,76.875 54,71.75" fill="rgba(62,100,81,0.24)" class="wf-cell"/>
+<polygon points="78,71.75 90,76.875 78,82 66,76.875" fill="rgba(62,100,81,0.26)" class="wf-cell"/>
+<polygon points="90,76.875 102,82 90,87.125 78,82" fill="rgba(62,100,81,0.30)" class="wf-cell"/>
+<polygon points="102,82 114,87.125 102,92.25 90,87.125" fill="rgba(62,100,81,0.34)" class="wf-cell"/>
+<polygon points="114,87.125 126,92.25 114,97.375 102,92.25" fill="rgba(62,100,81,0.34)" class="wf-cell"/>
+<polygon points="126,92.25 138,97.375 126,102.5 114,97.375" fill="rgba(62,100,81,0.30)" class="wf-cell"/>
+<polygon points="138,97.375 150,102.5 138,107.625 126,102.5" fill="rgba(62,100,81,0.24)" class="wf-cell"/>
+<polygon points="150,102.5 162,107.625 150,112.75 138,107.625" fill="rgba(62,100,81,0.19)" class="wf-cell"/>
+<polygon points="54,71.75 66,76.875 54,82 42,76.875" fill="rgba(62,100,81,0.33)" class="wf-cell"/>
+<polygon points="66,76.875 78,82 66,87.125 54,82" fill="rgba(62,100,81,0.41)" class="wf-cell"/>
+<polygon points="78,82 90,87.125 78,92.25 66,87.125" fill="rgba(62,100,81,0.44)" class="wf-cell"/>
+<polygon points="90,87.125 102,92.25 90,97.375 78,92.25" fill="rgba(62,100,81,0.40)" class="wf-cell"/>
+<polygon points="102,92.25 114,97.375 102,102.5 90,97.375" fill="rgba(62,100,81,0.31)" class="wf-cell"/>
+<polygon points="114,97.375 126,102.5 114,107.625 102,102.5" fill="rgba(62,100,81,0.22)" class="wf-cell"/>
+<polygon points="126,102.5 138,107.625 126,112.75 114,107.625" fill="rgba(62,100,81,0.18)" class="wf-cell"/>
+<polygon points="138,107.625 150,112.75 138,117.875 126,112.75" fill="rgba(62,100,81,0.19)" class="wf-cell"/>
+<polygon points="42,76.875 54,82 42,87.125 30,82" fill="rgba(62,100,81,0.35)" class="wf-cell"/>
+<polygon points="54,82 66,87.125 54,92.25 42,87.125" fill="rgba(62,100,81,0.21)" class="wf-cell"/>
+<polygon points="66,87.125 78,92.25 66,97.375 54,92.25" fill="rgba(62,100,81,0.15)" class="wf-cell"/>
+<polygon points="78,92.25 90,97.375 78,102.5 66,97.375" fill="rgba(62,100,81,0.36)" class="wf-cell"/>
+<polygon points="90,97.375 102,102.5 90,107.625 78,102.5" fill="rgba(62,100,81,0.39)" class="wf-cell"/>
+<polygon points="102,102.5 114,107.625 102,112.75 90,107.625" fill="rgba(62,100,81,0.18)" class="wf-cell"/>
+<polygon points="114,107.625 126,112.75 114,117.875 102,112.75" fill="rgba(62,100,81,0.19)" class="wf-cell"/>
+<polygon points="126,112.75 138,117.875 126,123 114,117.875" fill="rgba(62,100,81,0.35)" class="wf-cell"/>
+<g clip-path="url(#wf-plane-mask)"><path class="wf-city-sweep" fill="url(#wf-plane-light)" d="M0 0h34v155H0z"/></g>
+<path class="wf-contour" d="M70 81l26-11 20 8 13-6 18 7 23-10 23 9"/>
+<polygon class="wf-lock" points="126,72 138,77.125 126,82.25 114,77.125"/>
+</g>
+<g class="wf-register">
+  <path d="M126 77v-41l32-14h47" class="wf-line-brass"/>
+  <circle cx="126" cy="77" r="2" fill="var(--wf-brass)"/>
 
-        <div class="cards3">
+</g></svg>
+              </div>
+              <div class="wf-label">
+                <h3><a href="#research-grid">Traffic across Milan<svg width="19" height="19" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M3 10h13m-5-5 5 5-5 5"/></svg></a></h3>
+                <p>See how observed and predicted traffic varies from cell to cell.</p>
+              </div>
+            </li>
+            <li class="wf-step wf-step--models">
+              <div class="wf-stage">
+                <svg class="wf-art" viewBox="0 0 252 155" aria-hidden="true" focusable="false">
+<path class="wf-draft" d="M74 23v109m35-109v109m35-109v109m35-109v109m35-109v109M16 40h212m-212 30h212m-212 30h212m-212 30h212"/>
+<path class="wf-axis" d="M74 22v110h158"/>
+<text x="54" y="43" class="wf-id wf-id-subtle">A</text>
+<text x="54" y="73" class="wf-id wf-id-subtle">B</text>
+<text x="54" y="103" class="wf-id wf-id-subtle">C</text>
+<g class="wf-metric" style="--wf-i:0"><rect x="74" y="33" width="117" height="14" class="wf-bar"/><path d="M191 30v20" class="wf-line-brass"/><circle cx="191" cy="40" r="2" fill="var(--wf-paper)"/></g>
+<g class="wf-metric" style="--wf-i:1"><rect x="74" y="63" width="83" height="14" class="wf-bar"/><path d="M157 60v20" class="wf-line-brass"/><circle cx="157" cy="70" r="2" fill="var(--wf-paper)"/></g>
+<g class="wf-metric" style="--wf-i:2"><rect x="74" y="93" width="104" height="14" class="wf-bar"/><path d="M178 90v20" class="wf-line-brass"/><circle cx="178" cy="100" r="2" fill="var(--wf-paper)"/></g><text class="wf-id" x="75" y="148">PREDICTION ERROR</text>
+</svg>
+              </div>
+              <div class="wf-label">
+                <h3><a href="#metrics-section">Model Performance<svg width="19" height="19" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M3 10h13m-5-5 5 5-5 5"/></svg></a></h3>
+                <p>Compare forecasting errors across models on the same scale.</p>
+              </div>
+            </li>
+            <li class="wf-step wf-step--context">
+              <div class="wf-stage">
+<svg class="wf-art wf-pair-plate" viewBox="0 0 252 155" role="img" aria-labelledby="wf-pair-title wf-pair-desc" focusable="false">
+  <title id="wf-pair-title">Aligning actual and predicted traffic by timestamp</title>
+  <desc id="wf-pair-desc">The actual and predicted values are shown in two aligned rows. At one timestamp the prediction is missing, so that position is skipped. Only complete pairs are evaluated. This is a concept illustration.</desc>
+  <defs>
+    <linearGradient id="wf-pair-scan-fill">
+      <stop offset="0" stop-color="#faf6eb" stop-opacity=".05"/>
+      <stop offset=".5" stop-color="#faf6eb" stop-opacity=".88"/>
+      <stop offset="1" stop-color="#faf6eb" stop-opacity=".05"/>
+    </linearGradient>
+  </defs>
 
-          <article class="panel info-card">
-            <span class="info-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24"><path d="M3 17l5-6 4 3 8-9"/><path d="M3 21h18"/></svg>
-            </span>
-            <h3>Forecast vs. Actual</h3>
-            <p>
-              Compare observed traffic with model predictions across
-              the selected time window.
-            </p>
-            <a href="#forecast-section">View Forecasts →</a>
-          </article>
+  <path class="wf-pair-time" d="M75 30h168m-4-3 4 3-4 3M86 28v4m32-4v4m32-4v4m32-4v4m32-4v4"/>
+  <text x="13" y="33" class="wf-pair-cue">TIMESTAMP</text>
+  <text x="13" y="63" class="wf-pair-cue wf-pair-actual-text">ACTUAL</text>
+  <text x="13" y="93" class="wf-pair-cue wf-pair-predicted-text">PREDICTED</text>
+  <text x="13" y="126" class="wf-pair-cue">INCLUDED</text>
 
-          <article class="panel info-card">
-            <span class="info-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24"><path d="M5 20V10"/><path d="M12 20V4"/><path d="M19 20v-7"/></svg>
-            </span>
-            <h3>Model Performance</h3>
-            <p>
-              Compare prediction errors across models using
-              consistent evaluation metrics.
-            </p>
-            <a href="#metrics-section">Compare Models →</a>
-          </article>
+  <g class="wf-pair-scan" aria-hidden="true">
+    <path d="M72 37h28v79H72z" fill="url(#wf-pair-scan-fill)"/>
+    <path d="M76 43h-4v8m24-8h4v8m-28 54v8h4m24-8v8h-4" class="wf-pair-register"/>
+  </g>
 
-          <article class="panel info-card">
-            <span class="info-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v12c0 1.7 3.1 3 7 3s7-1.3 7-3V6"/><path d="M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg>
-            </span>
-            <h3>Dataset &amp; Evaluation</h3>
-            <p>
-              Review the dataset, evaluation setup, and experiment
-              details behind the reported results.
-            </p>
-            <a href="#record-section">View Experiment Details →</a>
-          </article>
+  <path class="wf-pair-rails" d="M74 59h155M74 89h155M74 122h155"/>
+  <path class="wf-pair-links" d="M86 65v19m32-19v19m64-19v19m32-19v19"/>
+  <path class="wf-pair-missing-link" d="M150 65v18"/>
 
-        </div>
+  <g class="wf-pair-actual">
+    <rect x="75" y="51" width="22" height="16"/>
+    <rect x="107" y="51" width="22" height="16"/>
+    <rect x="139" y="51" width="22" height="16"/>
+    <rect x="171" y="51" width="22" height="16"/>
+    <rect x="203" y="51" width="22" height="16"/>
+    <path d="M80 60h12m20 0h12m20 0h12m20 0h12m20 0h12"/>
+  </g>
+  <g class="wf-pair-predicted">
+    <rect x="75" y="81" width="22" height="16"/>
+    <rect x="107" y="81" width="22" height="16"/>
+    <rect x="171" y="81" width="22" height="16"/>
+    <rect x="203" y="81" width="22" height="16"/>
+    <path d="M80 90h12m20 0h12m52 0h12m20 0h12"/>
+  </g>
+  <rect x="139" y="81" width="22" height="16" class="wf-pair-gap"/>
+  <g class="wf-pair-count">
+    <path d="m82 122 3 3 5-6m24 3 3 3 5-6m56 3 3 3 5-6m24 3 3 3 5-6"/>
+  </g>
+  <path d="M146 122h8" class="wf-pair-skip"/>
+  <text x="150" y="143" text-anchor="middle" class="wf-pair-missing-text">MISSING · SKIP</text>
+</svg>
+              </div>
+              <div class="wf-label">
+                <h3><a href="#record-section">Dataset &amp; Evaluation<svg width="19" height="19" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M3 10h13m-5-5 5 5-5 5"/></svg></a></h3>
+                <p>Review the data and how forecasts were evaluated.</p>
+              </div>
+            </li>
+          </ol>
+        </figure>
       </div>
     </section>
 
-    <!-- Result filters (light) -->
+    <!-- Result filters -->
     <section class="section filters-section theme-light" id="filters" aria-label="Result filters">
       <div class="wrap">
 
-        <div class="filters panel">
-
-          <label>
-            Experiment
-            <select id="run" disabled>
-              <option>Loading...</option>
-            </select>
-          </label>
-
-          <label>
-            Forecasting Model
-            <select id="model" disabled>
-              <option>Loading...</option>
-            </select>
-          </label>
-
-          <label>
-            Cell ID
-            <input id="cell" type="text" inputmode="numeric" list="cell-options" autocomplete="off" disabled>
-            <datalist id="cell-options"></datalist>
-          </label>
-
-          <label>
-            Chart Time Range
-            <select id="period" disabled>
-              <option value="all">Full Time Range</option>
-              <option value="12">Last 12 Time Steps</option>
-              <option value="6">Last 6 Time Steps</option>
-            </select>
-          </label>
-
+        <div class="filter-heading">
+          <h2>Analysis controls</h2>
         </div>
+        <div class="analysis-settings">
+          <fieldset class="analysis-group analysis-research">
+            <legend>Research setup</legend>
+            <div class="analysis-fields">
+              <label class="analysis-field" for="run">
+                <span>Experiment</span>
+                <select id="run" disabled>
+                  <option>Loading...</option>
+                </select>
+              </label>
+              <label class="analysis-field" for="model">
+                <span>Forecasting Model</span>
+                <select id="model" disabled>
+                  <option>Loading...</option>
+                </select>
+              </label>
+            </div>
+          </fieldset>
 
-        <div class="target-controls" id="target-controls" hidden>
-          <label>Target time in Milan
-            <input id="target-time" type="datetime-local" step="600">
-          </label>
-          <button type="button" class="btn btn-ghost btn-sm" id="reference">Inspect reference · Cell 5341, Nov 28 at 10:50</button>
+          <fieldset class="analysis-group analysis-chart">
+            <legend>Chart view</legend>
+            <div class="analysis-fields">
+              <label class="analysis-field" for="cell">
+                <span>Cell ID</span>
+                <input id="cell" type="text" inputmode="numeric" list="cell-options" autocomplete="off" disabled>
+                <datalist id="cell-options"></datalist>
+              </label>
+              <label class="analysis-field" for="period">
+                <span>Chart Time Range</span>
+                <select id="period" disabled>
+                  <option value="all">Full Time Range</option>
+                  <option value="12">Last 12 Time Steps</option>
+                  <option value="6">Last 6 Time Steps</option>
+                </select>
+              </label>
+            </div>
+          </fieldset>
+
+          <div class="analysis-target" id="target-controls" hidden>
+            <label class="analysis-field" for="target-time">
+              <span>Target time in Milan</span>
+              <input id="target-time" type="datetime-local" step="600">
+            </label>
+            <button type="button" class="analysis-reference" id="reference" aria-labelledby="reference-label" aria-describedby="reference-detail">
+              <span id="reference-label">Inspect reference</span>
+              <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M2 8h11m-4-4 4 4-4 4"/></svg>
+              <span id="reference-detail">Cell 5341, Nov 28 at 10:50</span>
+            </button>
+          </div>
         </div>
 
         <div class="status" id="status" role="status" aria-live="polite">
@@ -204,15 +459,14 @@
 
     <div id="results" hidden aria-busy="false">
 
-      <!-- Forecast vs. Actual (light, continues the filters band) -->
+      <!-- Forecast vs. Actual -->
       <section class="section results-first theme-light"
                id="forecast-section"
                aria-labelledby="chart-title">
         <div class="wrap">
 
           <div class="section-head">
-            <p class="eyebrow">Forecast vs. Actual</p>
-            <h2 id="chart-title">Observed Traffic and Model Predictions</h2>
+            <h2 id="chart-title">Forecast vs. Actual</h2>
             <p class="chart-caption" id="chart-caption"></p>
           </div>
 
@@ -231,12 +485,32 @@
               </canvas>
             </div>
 
-            <!-- Playback: the chart draws itself over time -->
-            <div class="player">
-              <button type="button" class="btn btn-ghost btn-sm" id="play">Play</button>
-              <input type="range" id="scrub" min="0" max="1000" value="0" step="1"
-                     aria-label="Time position in the forecast">
-              <span class="playhead" id="playhead"></span>
+            <!-- The selected timestamp is shared by both charts and the map. -->
+            <div class="player replay-console">
+              <div class="replay-controls" role="group" aria-label="Forecast replay">
+                <button type="button" class="replay-step" id="replay-prev" aria-label="Previous timestamp">
+                  <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m10 4-4 4 4 4"/></svg>
+                </button>
+                <button type="button" class="btn btn-ghost btn-sm replay-toggle" id="play" aria-describedby="replay-instruction">
+                  <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path class="replay-start-icon" d="m6 3 7 5-7 5Z"/><path class="replay-stop-icon" d="M6 3v10m4-10v10"/></svg>
+                  <span id="play-label">Play</span>
+                </button>
+                <button type="button" class="replay-step" id="replay-next" aria-label="Next timestamp">
+                  <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m6 4 4 4-4 4"/></svg>
+                </button>
+              </div>
+              <div class="replay-track">
+                <div class="replay-track-heading">
+                  <label for="scrub">Selected timestamp</label>
+                  <span id="replay-position" aria-hidden="true"></span>
+                </div>
+                <input type="range" id="scrub" min="0" max="1000" value="0" step="1"
+                       aria-describedby="replay-instruction">
+              </div>
+              <div class="replay-stamp">
+                <span class="playhead" id="playhead"><span id="replay-local"></span><span id="replay-utc"></span></span>
+                <span class="replay-stamp-hint" id="replay-instruction">Follow both traces one timestamp at a time.</span>
+              </div>
             </div>
 
             <p class="muted" id="chart-range"></p>
@@ -300,22 +574,19 @@
 
       <section id="research-grid" class="section" hidden aria-label="Traffic grid"></section>
 
-      <!-- Model Performance (dark) -->
+      <!-- Model Performance -->
       <section class="section"
                id="metrics-section"
                aria-labelledby="metrics-title">
         <div class="wrap">
 
           <div class="section-head">
-            <p class="eyebrow">Model Performance</p>
-            <h2 id="metrics-title">Evaluation Results</h2>
+            <h2 id="metrics-title">Model Performance</h2>
             <p class="chart-caption" id="metric-scope"></p>
           </div>
 
           <p class="muted section-note">
-            These metrics summarize performance across all evaluated cells
-            and the full evaluation window. Changing the chart filters does
-            not affect these scores. Lower errors indicate better predictions.
+            Scores cover all evaluated cells and times, regardless of chart filters. Lower errors are better.
           </p>
 
           <div class="kpis" id="kpis"></div>
@@ -348,92 +619,99 @@
         </div>
       </section>
 
-      <!-- Dataset & Evaluation (light) -->
+      <!-- Dataset & Evaluation -->
       <section class="section theme-light"
                id="record-section"
                aria-labelledby="record-title">
         <div class="wrap">
 
-          <div class="panel record">
-
+          <div class="panel record" data-record-entrance>
+            <div class="record-rule" aria-hidden="true"></div>
             <div class="record-text">
-              <p class="eyebrow">Dataset &amp; Evaluation</p>
-
-              <h2 id="record-title">How the Results Were Obtained</h2>
-
-              <p class="muted" id="dataset-description"></p>
-
-              <dl id="record"></dl>
-              <p id="attribution" hidden></p>
+              <div class="record-intro">
+                <h2 id="record-title">Dataset &amp; Evaluation</h2>
+                <p class="muted" id="dataset-description"></p>
+              </div>
+              <div class="record-facts">
+                <dl id="record"></dl>
+                <p id="attribution" hidden></p>
+              </div>
             </div>
-
-           
-
           </div>
         </div>
       </section>
 
     </div>
 
-    <!-- Closing CTA (dark) -->
-    <section class="section closing" aria-labelledby="closing-title">
-      <div class="wrap">
-
-        <h2 id="closing-title">
-          Explore the code.<br>
-          Review the methodology.
-        </h2>
-
-        <div class="cta-row">
-
-          <a class="btn btn-primary"
-             href="https://github.com/2026-fall-capstone-design/mobile-network-traffic-forecasting">
-            GitHub ↗
-          </a>
-
-          <a class="btn btn-ghost"
-             href="https://github.com/2026-fall-capstone-design/mobile-network-traffic-forecasting/blob/main/docs/research-protocol.md">
-            Evaluation Protocol ↗
-          </a>
-
+    <section class="section project-faq" id="faq" aria-labelledby="faq-title">
+      <div class="wrap project-faq-inner">
+        <div class="project-faq-heading">
+          <p class="eyebrow">Reading the results</p>
+          <h2 id="faq-title">FAQ</h2>
+        </div>
+        <div class="project-faq-list">
+          <details name="traffic-lab-faq">
+            <summary>What does this site forecast?<span class="project-faq-mark" aria-hidden="true"></span></summary>
+            <div class="project-faq-answer">
+              <p>The Milan study forecasts mobile internet activity for each grid cell in the next 10-minute interval. Four RCTL forecasts start from the cell’s eight most recent readings. TabICLv2 combines those readings with time information and features from the RCTL forecasts to help correct the prediction. See <a href="#method">How we forecast</a> for the model overview. Use <strong>Cell ID</strong> or select a tile on the Milan map to explore another cell.</p>
+            </div>
+          </details>
+          <details name="traffic-lab-faq">
+            <summary>What is the difference between Actual and Predicted?<span class="project-faq-mark" aria-hidden="true"></span></summary>
+            <div class="project-faq-answer">
+              <p><strong>Actual</strong> is the recorded activity; <strong>Predicted</strong> is what the model forecast for the same cell and time. On <a href="#forecast-section">Forecast vs. Actual</a>, select a point or move the timeline to see the exact pair. In the Milan map’s side-by-side view, both maps use the same color scale, so you can compare activity directly. Values at or above the top of the scale share the same color.</p>
+            </div>
+          </details>
+          <details name="traffic-lab-faq">
+            <summary>What does a negative Prediction Error mean?<span class="project-faq-mark" aria-hidden="true"></span></summary>
+            <div class="project-faq-answer">
+              <p>The site calculates error as <strong>Predicted minus Actual</strong>. If the model predicts 80 and the observed value is 100, the error is −20: the model predicted too low. A positive error means it predicted too high; zero means the values match.</p>
+            </div>
+          </details>
+          <details name="traffic-lab-faq">
+            <summary>Why don’t the overall scores change when I use the filters?<span class="project-faq-mark" aria-hidden="true"></span></summary>
+            <div class="project-faq-answer">
+              <p>The headline scores in <a href="#metrics-section">Model Performance</a> summarize the selected model’s valid observation–forecast pairs across the full evaluation period. Changing the cell or chart time range changes the view, not those overall scores. The <strong>Selected cell</strong> table updates when you choose a different cell, but its scores still cover that cell’s full evaluation period rather than just what’s visible on the chart.</p>
+            </div>
+          </details>
         </div>
       </div>
     </section>
 
   </main>
 
-  <!-- Footer (dark) -->
+  <!-- Footer -->
   <footer class="footer">
     <div class="wrap">
 
       <div class="footer-inner">
 
         <div class="footer-brand">
-          <a class="brand" href="./">TRAFFIC LAB</a>
-          <p>Mobile Network Traffic Forecasting · Capstone Design Project</p>
+          <a class="brand" href="./"><span class="brand-type">TRAFFIC<span>LAB</span></span></a>
+          <p>Mobile Network Traffic Forecasting<br>2026 Capstone Design</p>
         </div>
 
         <nav class="footer-col" aria-label="Quick links">
-          <h3>Quick Links</h3>
+          <h3>On this page</h3>
+          <a href="#method">Research in brief</a>
           <a href="#about">Overview</a>
           <a href="#forecast-section">Forecasts</a>
           <a href="#metrics-section">Model Performance</a>
           <a href="#record-section">Dataset &amp; Evaluation</a>
+          <a href="#faq">FAQ</a>
         </nav>
 
         <nav class="footer-col" aria-label="Project resources">
           <h3>Project</h3>
           <a href="https://github.com/2026-fall-capstone-design/mobile-network-traffic-forecasting">
-            GitHub ↗
+            GitHub <svg class="external-arrow" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25" aria-hidden="true"><path d="M3 13 13 3M5 3h8v8"/></svg>
           </a>
           <a href="https://github.com/2026-fall-capstone-design/mobile-network-traffic-forecasting/blob/main/docs/research-protocol.md">
-            Evaluation Protocol ↗
+            Evaluation Protocol <svg class="external-arrow" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25" aria-hidden="true"><path d="M3 13 13 3M5 3h8v8"/></svg>
           </a>
         </nav>
 
       </div>
-
-      <p class="footer-wordmark" aria-hidden="true">TRAFFIC LAB</p>
 
     </div>
   </footer>

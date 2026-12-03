@@ -1,0 +1,60 @@
+/* All styles live on a schematic SVG; nothing here changes native pickers. */
+.apa-scene {
+  --apa-paper:#f5f5ec;
+  --apa-line:#637b6e;
+  --apa-light:#a7baab;
+  --apa-ink:#2f604c;
+  --apa-rust:#a14932;
+  --apa-bright:#c46a4b;
+  --apa-deck:#809d8a;
+  --apa-ease:cubic-bezier(.32,.62,.26,1);
+  display:block;
+  width:100%;
+  height:auto;
+  max-width:288px;
+  margin:auto;
+  overflow:visible;
+  fill:none;
+}
+.apa-scene .apa-guide { stroke:var(--apa-light); stroke-width:.65; stroke-dasharray:2 4; }
+.apa-scene .apa-grid { stroke:var(--apa-light); stroke-width:.72; }
+.apa-scene .apa-rule { stroke:var(--apa-line); stroke-width:.8; }
+.apa-scene .apa-edge { stroke:var(--apa-line); stroke-width:1.05; }
+.apa-scene .apa-paper { fill:var(--apa-paper); }
+.apa-scene .apa-ink { stroke:var(--apa-ink); stroke-width:2.15; }
+.apa-scene .apa-echo { stroke:var(--apa-rust); stroke-width:1.65; }
+.apa-scene .apa-accent-muted { stroke:var(--apa-bright); stroke-width:1.05; }
+.apa-scene .apa-deck { fill:var(--apa-deck); stroke:var(--apa-line); stroke-width:.9; }
+.apa-scene .apa-deck-shadow { fill:var(--apa-ink); opacity:.16; }
+.apa-scene .apa-tile { stroke:var(--apa-paper); stroke-width:.7; }
+.apa-scene .apa-tile-1 { fill:#a7bba8; }
+.apa-scene .apa-tile-2 { fill:#779985; }
+.apa-scene .apa-tile-3 { fill:#567e69; }
+.apa-scene .apa-mark { fill:var(--apa-ink); }
+.apa-scene .apa-target { fill:var(--apa-rust); }
+.apa-scene .apa-demo-base { opacity:.30; }
+.apa-scene .apa-last-transfer { fill:var(--apa-rust); transform:translateX(66px); }
+.apa-scene .apa-hybrid-final,.apa-scene .apa-seasonal-match { transform-box:fill-box; transform-origin:center; }
+.apa-scene .apa-flow-label { fill:#3d5f4d; font:700 10px var(--mono); letter-spacing:.05em; }
+.apa-scene .apa-flow-quiet { font-size:9px; }
+
+@media (prefers-reduced-motion:no-preference) {
+  .apa-scene .apa-milan-lift { animation:apa-lift 970ms var(--apa-ease) both; }
+  .apa-scene .apa-register { animation:apa-register-in 620ms var(--apa-ease) 390ms both; }
+  .apa-scene .apa-demo-play { stroke-dasharray:1; animation:apa-trace 920ms var(--apa-ease) 90ms both; }
+  .apa-scene .apa-demo-answer { animation-delay:300ms; }
+  .apa-scene .apa-hybrid-source { stroke-dasharray:1; animation:apa-trace 520ms var(--apa-ease) 60ms both; }
+  .apa-scene .apa-hybrid-route { stroke-dasharray:1; animation:apa-trace 850ms var(--apa-ease) 360ms both; }
+  .apa-scene .apa-hybrid-route-alt { animation-delay:510ms; }
+  .apa-scene .apa-hybrid-weighted { stroke-dasharray:1; animation:apa-trace 980ms var(--apa-ease) 270ms both; }
+  .apa-scene .apa-hybrid-final { animation:apa-lock 470ms var(--apa-ease) 1100ms both; }
+  .apa-scene .apa-last-transfer { animation:apa-transfer 1060ms var(--apa-ease) both; }
+  .apa-scene .apa-seasonal-match { animation:apa-lock 600ms var(--apa-ease) 400ms both; }
+  .apa-scene .apa-seasonal-ring { animation:apa-orbit 980ms var(--apa-ease) both; }
+  @keyframes apa-lift { from { transform:translateY(-9px); } to { transform:none; } }
+  @keyframes apa-register-in { from { opacity:.2; transform:translateY(-5px); } to { opacity:1; transform:none; } }
+  @keyframes apa-trace { from { stroke-dashoffset:1; } to { stroke-dashoffset:0; } }
+  @keyframes apa-lock { from { opacity:.38; transform:scale(.52); } 76% { opacity:1; transform:scale(1.13); } to { opacity:1; transform:scale(1); } }
+  @keyframes apa-transfer { 0%,13% { transform:translateX(0); } 82%,100% { transform:translateX(66px); } }
+  @keyframes apa-orbit { from { stroke-dashoffset:16; opacity:.45; } to { stroke-dashoffset:0; opacity:1; } }
+}

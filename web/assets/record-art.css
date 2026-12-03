@@ -1,0 +1,65 @@
+/* The motion belongs to the editorial rules. Text and values remain stable. */
+.panel.record {
+  --record-hairline:#a5b3a4;
+  --record-accent:#a3472e;
+  --record-edge:clamp(33px,5vw,67px);
+}
+.record-rule {
+  position:relative;
+  height:5px;
+  margin-bottom:clamp(20px,2.6vw,38px);
+  background:linear-gradient(to right,var(--record-accent) 0 var(--record-edge),var(--record-hairline) var(--record-edge) 100%) left center / 100% 1px no-repeat;
+}
+.record .record-text { grid-template-rows:auto; }
+.record .record-intro,.record .record-facts { grid-row:1; }
+.record-intro { min-width:0; grid-column:1; }
+.record-intro #dataset-description { margin-top:clamp(15px,2vw,23px); }
+.record .record-facts dl { border-top:0; }
+.record-facts #record > :is(dt,dd) { position:relative; isolation:isolate; }
+.record-facts #attribution { margin-top:clamp(13px,1.9vw,22px); }
+@media(prefers-reduced-motion:no-preference) {
+  .record.is-registering .record-rule::after {
+    content:""; position:absolute; inset:0; pointer-events:none;
+    background:linear-gradient(90deg,#7b947f 0%,#385f4e 72%,#a3472e 93%,#b95837 100%);
+    transform-origin:left center;
+    animation:record-rule-travel 1.85s cubic-bezier(.24,.72,.25,1) both;
+  }
+  .record.is-registering #record-title {
+    animation:record-title-drift .84s cubic-bezier(.24,.72,.25,1) both;
+  }
+  .record.is-registering #record > :is(dt,dd)::before {
+    content:""; position:absolute; z-index:-1; inset:0; pointer-events:none;
+    background:linear-gradient(90deg,#95ae9738,#69937550 85%,#bc7c545a);
+    border-bottom:2px solid #54765f;
+    transform-origin:left center;
+    animation:record-row-travel .74s cubic-bezier(.27,.64,.35,1)
+      var(--record-row-delay,.38s) both;
+  }
+  .record #record > :nth-child(n+3) { --record-row-delay:.48s; }
+  .record #record > :nth-child(n+5) { --record-row-delay:.58s; }
+  .record #record > :nth-child(n+7) { --record-row-delay:.68s; }
+  .record #record > :nth-child(n+9) { --record-row-delay:.78s; }
+  .record #record > :nth-child(n+11) { --record-row-delay:.88s; }
+  @keyframes record-title-drift {
+    from { transform:translateX(-9px); }
+    to { transform:none; }
+  }
+  @keyframes record-rule-travel {
+    0% { transform:scale(.04,1); opacity:1; }
+    53% { transform:scale(1,1); opacity:1; }
+    65% { transform:scale(1,.85); opacity:.89; }
+    100% { transform:scale(1,.2); opacity:0; }
+  }
+  @keyframes record-row-travel {
+    0% { transform:scaleX(.04); opacity:0; }
+    19% { opacity:1; }
+    71% { transform:scaleX(1); opacity:.82; }
+    100% { transform:scaleX(1); opacity:0; }
+  }
+}
+@media(max-width:570px) {
+  .record .record-intro,.record .record-facts { grid-column:1; grid-row:auto; }
+  .record .record-text { row-gap:clamp(19px,5.4vw,30px); }
+  .record .record-facts { margin-top:0; }
+  .record .record-facts dl { border-top:1px solid var(--line); }
+}

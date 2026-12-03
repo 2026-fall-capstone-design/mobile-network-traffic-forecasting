@@ -9,6 +9,21 @@ const detailNumber = new Intl.NumberFormat("en-US", { maximumFractionDigits: 6 }
 const four = new Intl.NumberFormat("en-US", { minimumFractionDigits: 4, maximumFractionDigits: 4 });
 const PAGE_SIZE = 24;
 const REFERENCE_TIME = Date.UTC(2013, 10, 28, 9, 50);
+const replayMotion = {
+  preference: matchMedia("(prefers-reduced-motion: reduce)"),
+  active: false, frame: 0, started: 0, duration: 0, position: 0,
+  layers: new Map(), rolls: new Map(),
+};
+const replayCanvasVisibility = new WeakMap();
+const replayObserver = "IntersectionObserver" in window ? new IntersectionObserver(entries => {
+  for (const entry of entries) replayCanvasVisibility.set(entry.target, entry.isIntersecting);
+}, {rootMargin:"64px"}) : null;
+// Continuous chart travel, with an eased typographic handoff on each real tick.
+const replayTiming = {
+  step: (count) => count <= 36 ? 470 : count <= 144 ? 350 : 270,
+  cursor: (phase) => phase,
+  digits: { duration: 155, offset: 4, easing: "cubic-bezier(.22,.72,.34,1)" },
+};
 const state = {
   catalog: null, entry: null, manifest: null, root: dataRoot, metrics: null,
   times: [], localTimes: [], cells: [], points: [], cellId: "", demoRun: null,
@@ -143,8 +158,6 @@ async function loadRun() {
       chooseDemoCells();
       options("period", [["all", "Full time range"], ["12", "Last 12 hours"], ["6", "Last 6 hours"]]);
     }
-    $("dataset-notice").textContent = isResearch()
-      ? "Milan · 900 cells · 10-minute forecasts" : "Synthetic demo · Hourly traffic from three example cells.";
     await loadCell(epoch);
   } catch (error) { fail(error, epoch); }
 }
@@ -210,12 +223,102 @@ async function selectCell(id, desiredIndex) {
   try { await loadCell(epoch, desiredIndex); } catch (error) { fail(error, epoch); }
 }
 
-function stopPlayback() {
+// Each page load gets an invitation, until someone explicitly starts Play.
+let playHintObserver = null;
+let playHintInView = false;
+function updatePlayHintVisibility() {
+  if ($("play").hasAttribute("data-play-hint")) {
+    $("play").toggleAttribute("data-play-hint-visible", playHintInView && !document.hidden);
+  }
+}
+function armPlayHint() {
+  const button = $("play");
+  button.setAttribute("data-play-hint", "");
+  if ("IntersectionObserver" in window) {
+    playHintObserver = new IntersectionObserver(([entry]) => {
+      playHintInView = entry.isIntersecting && entry.intersectionRatio >= .7;
+      updatePlayHintVisibility();
+    }, {threshold:.7, rootMargin:"-90px 0px -8px"});
+    playHintObserver.observe(button);
+  }
+}
+function consumePlayHint() {
+  const button = $("play");
+  if (!button.hasAttribute("data-play-hint")) return;
+  button.removeAttribute("data-play-hint");
+  button.removeAttribute("data-play-hint-visible");
+  playHintObserver?.disconnect();
+  playHintObserver = null;
+}
+
+function showPlaybackState(playing) {
+  const control = $("play");
+  control.dataset.playing = String(playing);
+  ($("play-label") || control).textContent = playing ? "Pause" : "Play";
+}
+function stopPlayback(finishRoll = false) {
   state.demoObserver?.disconnect();
   state.demoObserver = null;
   clearInterval(state.timer);
   state.timer = 0;
-  $("play").textContent = "Play";
+  cancelAnimationFrame(replayMotion.frame);
+  replayMotion.frame = 0;
+  const wasMoving = replayMotion.active;
+  replayMotion.active = false;
+  for (const overlay of replayMotion.layers.values()) overlay.canvas.hidden = true;
+  const track = $("scrub").closest(".replay-track");
+  if (track) {
+    track.removeAttribute("data-moving");
+    track.style.removeProperty("--replay-visual-progress");
+  }
+  if (!finishRoll) for (const roll of replayMotion.rolls.values()) {
+    roll.incoming.getAnimations?.().forEach((animation) => animation.cancel());
+    roll.outgoing.getAnimations?.().forEach((animation) => animation.cancel());
+    roll.outgoing.removeAttribute("data-text");
+  }
+  if (wasMoving) for (const chart of state.charts) chart.draw();
+  showPlaybackState(false);
+}
+function exactText(element, text, animate) {
+  if (!element || element.textContent === text) return;
+  if (!animate || !element.animate) {
+    const cached = replayMotion.rolls.get(element);
+    if (cached) cached.incoming.textContent = text;
+    else element.textContent = text;
+    return;
+  }
+  let roll = replayMotion.rolls.get(element);
+  if (!roll) {
+    const shell = document.createElement("span");
+    const incoming = document.createElement("span");
+    const outgoing = document.createElement("span");
+    shell.className = "replay-roll-shell";
+    incoming.className = "replay-roll-current";
+    outgoing.className = "replay-roll-old";
+    outgoing.setAttribute("aria-hidden", "true");
+    incoming.textContent = element.textContent;
+    shell.append(incoming, outgoing);
+    element.replaceChildren(shell);
+    roll = {incoming, outgoing};
+    replayMotion.rolls.set(element, roll);
+  }
+  const {incoming, outgoing} = roll;
+  const {duration, offset, easing} = replayTiming.digits;
+  incoming.getAnimations().forEach((animation) => animation.cancel());
+  outgoing.getAnimations().forEach((animation) => animation.cancel());
+  outgoing.dataset.text = incoming.textContent;
+  incoming.textContent = text;
+  // Only the new, published value exists as document text. The old glyphs
+  // are an aria-hidden visual afterimage, never interpolated numerically.
+  incoming.animate([
+    { transform: `translateY(${offset}px)`, opacity: .78 },
+    { transform: "translateY(0)", opacity: 1 }
+  ], {duration, easing});
+  const fade = outgoing.animate([
+    { transform: "translateY(0)", opacity: .16 },
+    { transform: `translateY(-${offset + 2}px)`, opacity: 0 }
+  ], {duration:duration * .60, easing, fill:"none"});
+  fade.onfinish = () => outgoing.removeAttribute("data-text");
 }
 function setWindow() {
   const max = state.times.length;
@@ -225,37 +328,51 @@ function setWindow() {
   state.start = state.end - count;
   state.index = Math.max(state.start, Math.min(state.index, state.end - 1));
 }
-function updateReadout() {
+function updateReadout(animate = false) {
   const i = state.index;
   const point = state.points[i];
   const stamp = state.localTimes[i];
-  const label = stamp + (isResearch() ? " Milan · " + utc.format(point.timestamp) + " UTC" : " UTC");
-  $("playhead").textContent = label;
-  $("scrub").value = i - state.start;
-  $("scrub").setAttribute("aria-valuetext", label);
+  const local = stamp + (isResearch() ? " Milan" : " UTC");
+  const alternative = isResearch() ? utc.format(point.timestamp) + " UTC" : "";
+  const label = alternative ? local + " · " + alternative : local;
+  if ($("replay-local") && $("replay-utc")) {
+    exactText($("replay-local"), local, animate);
+    exactText($("replay-utc"), alternative, animate);
+    $("replay-utc").hidden = !alternative;
+  } else {
+    exactText($("playhead"), label, animate);
+  }
+  const scrub = $("scrub");
+  const offset = i - state.start;
+  const count = state.end - state.start;
+  scrub.value = offset;
+  scrub.setAttribute("aria-valuetext", label);
+  scrub.style.setProperty("--replay-progress", (count > 1 ? offset * 100 / (count - 1) : 0) + "%");
+  exactText($("replay-position"), `${number.format(offset + 1)} of ${number.format(count)}`, animate);
+  if ($("replay-prev")) $("replay-prev").disabled = offset === 0;
+  if ($("replay-next")) $("replay-next").disabled = offset === count - 1;
+  $("play").disabled = count <= 1;
   $("target-time").value = stamp.replace(" ", "T");
   $("target-time").setCustomValidity("");
-  $("target-actual").textContent = cellNumber(point.actual);
-  $("target-predicted").textContent = cellNumber(point.predicted);
-  $("target-error").textContent = cellNumber(errorOf(point));
+  exactText($("target-actual"), cellNumber(point.actual), animate);
+  exactText($("target-predicted"), cellNumber(point.predicted), animate);
+  const error = errorOf(point);
+  exactText($("target-error"), cellNumber(error), animate);
+  $("target-error").dataset.direction = error > 0 ? "over" : error < 0 ? "under" : "";
 }
-function selectTime(index, duringPlayback = false) {
+function selectTime(index, duringPlayback = false, keepTooltip = false) {
   if (!Number.isInteger(index) || index < 0 || index >= state.times.length) return;
   if (!duringPlayback) stopPlayback();
   state.index = index;
   if (index < state.start || index >= state.end) {
     renderWindow();
   } else {
-    updateReadout();
-    if (isResearch()) {
-      for (const chart of state.charts) chart.draw();
-    } else {
-      const counts = state.points.slice(state.start, state.end);
-      const visible = index - state.start;
-      state.charts[0].data.datasets[0].data = counts.map((p, i) => i <= visible ? p.actual : null);
-      state.charts[0].data.datasets[1].data = counts.map((p, i) => i <= visible ? p.predicted : null);
-      state.charts[1].data.datasets[0].data = counts.map((p, i) => i <= visible ? errorOf(p) : null);
-      for (const chart of state.charts) chart.update("none");
+    updateReadout(duringPlayback && replayMotion.active);
+    for (const chart of state.charts) {
+      // A tooltip pinned by a chart click belongs to its timestamp, not to
+      // a later replay or scrub. Redraw the full chart only when necessary.
+      const cleared = !keepTooltip && clearChartHover(chart);
+      if (!replayMotion.active || cleared) chart.draw();
     }
     if ($("point-details").open) {
       state.page = Math.floor((index - state.start) / PAGE_SIZE);
@@ -264,14 +381,77 @@ function selectTime(index, duringPlayback = false) {
   }
   state.grid?.selectTime(index);
 }
-function play() {
-  if (state.timer) { stopPlayback(); return; }
-  if (state.index >= state.end - 1) selectTime(state.start);
-  $("play").textContent = "Pause";
-  state.timer = setInterval(() => {
-    if (state.index >= state.end - 1) { stopPlayback(); return; }
+function clearChartHover(chart) {
+  let cleared = false;
+  if (chart.getActiveElements().length) { chart.setActiveElements([]); cleared = true; }
+  if (chart.tooltip?.getActiveElements().length) {
+    chart.tooltip.setActiveElements([], {x:0, y:0});
+    cleared = true;
+  }
+  return cleared;
+}
+function paintReplay(position) {
+  replayMotion.position = position;
+  const count = state.end - state.start;
+  const progress = (position - state.start) / (count - 1);
+  const track = $("scrub").closest(".replay-track");
+  // Match the native range thumb's eight-pixel inset, including on pause.
+  track?.style.setProperty("--replay-visual-progress",
+    `calc(${progress * 100}% + ${8 * (1 - 2 * progress)}px)`);
+  for (const chart of state.charts) {
+    if (replayCanvasVisibility.get(chart.canvas) === false) continue;
+    const layer = getReplayLayer(chart);
+    // CSS pixels match Chart.js element positions; only pixel density differs.
+    layer.ctx.setTransform(layer.dpr, 0, 0, layer.dpr, 0, 0);
+    layer.ctx.clearRect(0, 0, chart.width, chart.height);
+    drawTargetCursor(chart, layer.ctx, position - state.start, layer);
+  }
+}
+function runReplay(now) {
+  if (!replayMotion.active) return;
+  let phase = Math.min(1, (now - replayMotion.started) / replayMotion.duration);
+  if (phase >= 1) {
     selectTime(state.index + 1, true);
-  }, 240);
+    if (state.index >= state.end - 1) { stopPlayback(true); return; }
+    // Keep a single beat aligned with real timestamps without rushing to
+    // catch up after a suspended frame or dropping any published point.
+    replayMotion.started = now - Math.min(now - replayMotion.started - replayMotion.duration, 24);
+    phase = (now - replayMotion.started) / replayMotion.duration;
+  }
+  paintReplay(state.index + replayTiming.cursor(Math.max(0, phase)));
+  replayMotion.frame = requestAnimationFrame(runReplay);
+}
+function play(event) {
+  if (state.timer || replayMotion.active) {
+    const snap = replayMotion.active ? Math.round(replayMotion.position) : state.index;
+    if (snap !== state.index) selectTime(snap);
+    else stopPlayback();
+    return;
+  }
+  const count = state.end - state.start;
+  if (count <= 1 || $("play").disabled || $("results").hidden || $("results").getAttribute("aria-busy") === "true") return;
+  if (event?.isTrusted) consumePlayHint();
+  if (state.index >= state.end - 1) selectTime(state.start);
+  showPlaybackState(true);
+  if (replayMotion.preference.matches) {
+    state.timer = setInterval(() => {
+      if (state.index >= state.end - 1) { stopPlayback(); return; }
+      selectTime(state.index + 1, true);
+      if (state.index >= state.end - 1) stopPlayback();
+    }, replayTiming.step(count));
+    return;
+  }
+  replayMotion.active = true;
+  replayMotion.started = performance.now();
+  replayMotion.duration = replayTiming.step(count);
+  for (const chart of state.charts) {
+    clearChartHover(chart);
+    chart.draw();
+  }
+  const track = $("scrub").closest(".replay-track");
+  if (track) track.dataset.moving = "true";
+  paintReplay(state.index);
+  replayMotion.frame = requestAnimationFrame(runReplay);
 }
 function row(values, tag = "td") {
   const el = document.createElement("tr");
@@ -309,17 +489,115 @@ function theme(canvas) {
   Chart.defaults.font.family = css("--font");
   return css;
 }
+function replayPalette(chart) {
+  const style = getComputedStyle(chart.canvas);
+  return {tick:style.getPropertyValue("--chart-tick").trim(), actual:style.getPropertyValue("--chart-actual").trim()};
+}
+function getReplayLayer(chart) {
+  let layer = replayMotion.layers.get(chart);
+  if (!layer) {
+    const canvas = document.createElement("canvas");
+    canvas.className = "replay-chart-cursor";
+    canvas.setAttribute("aria-hidden", "true");
+    chart.canvas.parentElement.append(canvas);
+    layer = {canvas, ctx:canvas.getContext("2d"), dpr:1, ...replayPalette(chart)};
+    replayMotion.layers.set(chart, layer);
+  }
+  const dpr = Math.min(chart.currentDevicePixelRatio || 1, 2);
+  const width = Math.max(1, Math.round(chart.width * dpr));
+  const height = Math.max(1, Math.round(chart.height * dpr));
+  if (layer.canvas.width !== width || layer.canvas.height !== height) {
+    layer.canvas.width = width;
+    layer.canvas.height = height;
+  }
+  // Removing hidden on every frame would invalidate layout.
+  if (layer.canvas.hidden) layer.canvas.hidden = false;
+  layer.dpr = dpr;
+  return layer;
+}
+function drawTargetCursor(chart, ctx, offset, palette) {
+  const i = Math.floor(offset);
+  const phase = offset - i;
+  const xAt = (index) => chart.scales.x.getPixelForValue(index);
+  const forecast = chart.canvas.id === "forecast";
+  const {chartArea:area} = chart;
+  const lerp = (left, right) => left + (right - left) * phase;
+  const x = phase > 0 ? lerp(xAt(i), xAt(i + 1)) : xAt(i);
+  if (!area || !Number.isFinite(x) || x < area.left - 1 || x > area.right + 1) return;
+  const traces = chart.data.datasets.map((series, order) => {
+    if (!chart.isDatasetVisible(order) || !Number.isFinite(series.data[i])) return null;
+    const marks = chart.getDatasetMeta(order).data;
+    if (!Number.isFinite(marks[i]?.y)) return null;
+    if (forecast && phase > 0 &&
+        (!Number.isFinite(series.data[i + 1]) || !Number.isFinite(marks[i + 1]?.y))) return null;
+    // The line markers follow existing line segments. Error bars remain
+    // discrete, with their marker fixed to the last published observation.
+    return {
+      x:forecast ? x : xAt(i),
+      y:forecast && phase > 0 ? lerp(marks[i].y, marks[i + 1].y) : marks[i].y,
+      color:Array.isArray(series.backgroundColor) ? series.backgroundColor[i] : series.borderColor,
+      order,
+    };
+  }).filter(Boolean);
+  ctx.save();
+  ctx.beginPath();
+  ctx.strokeStyle = palette.tick;
+  ctx.lineWidth = 1;
+  ctx.setLineDash([3, 4]);
+  ctx.moveTo(x, area.top); ctx.lineTo(x, area.bottom); ctx.stroke();
+  ctx.setLineDash([]);
+
+  const gap = forecast && traces.length === 2 ? Math.abs(traces[0].y - traces[1].y) : Infinity;
+  if (Number.isFinite(gap) && gap > 9) {
+    // Connect the two markers at one horizontal position. Between ticks,
+    // this follows only the pixels of the existing chart, not a new analysis.
+    ctx.beginPath();
+    ctx.strokeStyle = palette.tick;
+    ctx.lineWidth = 1.5;
+    ctx.moveTo(x, traces[0].y); ctx.lineTo(x, traces[1].y); ctx.stroke();
+  }
+  for (const {x:markerX, y, color, order} of traces) {
+    const x = markerX;
+    ctx.beginPath();
+    const marker = color || palette.actual;
+    if (forecast && order === 0 && gap < 3) {
+      // Show the observed ring around the forecast diamond at coincidence.
+      ctx.arc(x, y, 7, 0, 2 * Math.PI);
+      ctx.strokeStyle = "#fffdfa";
+      ctx.lineWidth = 4.1;
+      ctx.stroke();
+      ctx.strokeStyle = marker;
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    } else {
+      if (forecast && order === 1) {
+        const r = gap < 3 ? 4 : 5.5;
+        ctx.moveTo(x, y - r); ctx.lineTo(x + r, y); ctx.lineTo(x, y + r); ctx.lineTo(x - r, y);
+        ctx.closePath();
+      } else {
+        ctx.arc(x, y, forecast ? 4.5 : 3.4, 0, 2 * Math.PI);
+      }
+      ctx.fillStyle = marker;
+      ctx.fill();
+      ctx.strokeStyle = "#fffdfa";
+      ctx.lineWidth = 1.25;
+      ctx.stroke();
+    }
+  }
+  ctx.restore();
+}
 const targetCursor = {
   id: "targetCursor",
+  afterInit(chart) { replayObserver?.observe(chart.canvas); },
   afterDatasetsDraw(chart) {
-    const x = chart.scales.x.getPixelForValue(state.index - state.start);
-    const { ctx, chartArea } = chart;
-    ctx.save();
-    ctx.beginPath();
-    ctx.strokeStyle = getComputedStyle(chart.canvas).getPropertyValue("--chart-tick");
-    ctx.setLineDash([3, 4]);
-    ctx.moveTo(x, chartArea.top); ctx.lineTo(x, chartArea.bottom); ctx.stroke();
-    ctx.restore();
+    if (!replayMotion.active) {
+      drawTargetCursor(chart, chart.ctx, state.index - state.start, replayPalette(chart));
+    }
+  },
+  beforeDestroy(chart) { replayObserver?.unobserve(chart.canvas); },
+  afterDestroy(chart) {
+    replayMotion.layers.get(chart)?.canvas.remove();
+    replayMotion.layers.delete(chart);
   },
 };
 function renderWindow() {
@@ -353,17 +631,28 @@ function renderWindow() {
       options: {
         responsive: true, maintainAspectRatio: false, animation: false, spanGaps: false,
         interaction: {mode: "index", intersect: false},
-        onClick: (_, hits) => { if (hits.length) selectTime(state.start + hits[0].index); },
+        onClick: (_, hits) => { if (hits.length) selectTime(state.start + hits[0].index, false, true); },
         elements: {line: {borderWidth: 2}, point: {radius: points.length > 150 ? 0 : 2, hoverRadius: 4}},
-        plugins: {legend: {display: false}, tooltip: {callbacks: {
+        plugins: {legend: {display: false}, tooltip: {
+          backgroundColor: "#18251c",
+          titleColor: "#ffffff",
+          bodyColor: "#e8f1e3",
+          borderColor: "#4d6250",
+          borderWidth: 1,
+          cornerRadius: 4,
+          padding: 12,
+          callbacks: {
           title: (items) => {
             if (!items.length) return "";
             const i = state.start + items[0].dataIndex;
-            return state.localTimes[i] + (isResearch() ? " Milan · " + utc.format(state.times[i]) + " UTC" : " UTC");
+            return isResearch()
+              ? [state.localTimes[i] + " Milan", utc.format(state.times[i]) + " UTC"]
+              : state.localTimes[i] + " UTC";
           },
+          label: (item) => item.dataset.label + ": " + cellNumber(item.raw),
         }}},
         scales: {
-          x: {grid: {display: false}, ticks: {maxRotation: 0, maxTicksLimit: 6,
+          x: {grid: {display: false}, ticks: {font: {size: 10}, maxRotation: 0, maxTicksLimit: 6,
             callback(value) { const label = this.getLabelForValue(value); return labels[0].slice(0,10) === labels.at(-1).slice(0,10) ? label.slice(11) : label.slice(5); },
           }},
           y: {beginAtZero: true, title: {display: true, text: config.y}, grid: {color: css("--chart-grid")}},
@@ -461,12 +750,12 @@ function renderRecord() {
   const manifest = state.manifest;
   let entries;
   if (research) {
-    $("dataset-description").textContent = "The hybrid model combines cell-cluster RCTL forecasts, applies TabICLv2 corrections, blends two forecasts, and applies a shared offset. Each point predicts the next ten-minute interval.";
+    $("dataset-description").textContent = "The evaluation uses the published Milan mobile activity dataset. The details below show the evaluation period, which observations were included, and how the results should be interpreted.";
     const from = state.localTimes[0], to = state.localTimes.at(-1);
     entries = [
       ["Experiment", "Research record " + manifest.record], ["Protocol", manifest.protocol_id],
       ["Evaluation window", from + " – " + to + " Milan"],
-      ["Unit", manifest.unit], ["Evaluation", "The evaluation targets overlap the validation period (independent_test=false)."],
+      ["Unit", manifest.unit], ["Evaluation", "Every evaluated target is within the validation window, so this is not an independent test (independent_test=false)."],
       ["Missing forecasts", "The eight preceding observations and the target must be available for evaluation. Observed activity is shown wherever recorded."],
     ];
     const source = manifest.source;
@@ -521,6 +810,19 @@ $("reference").addEventListener("click", () => {
 });
 $("period").addEventListener("change", renderWindow);
 $("play").addEventListener("click", play);
+$("replay-prev")?.addEventListener("click", () => {
+  if (state.index > state.start) selectTime(state.index - 1);
+});
+$("replay-next")?.addEventListener("click", () => {
+  if (state.index < state.end - 1) selectTime(state.index + 1);
+});
+document.addEventListener("visibilitychange", () => {
+  updatePlayHintVisibility();
+  if (document.hidden && (state.timer || replayMotion.active)) stopPlayback();
+});
+replayMotion.preference.addEventListener?.("change", () => {
+  if (state.timer || replayMotion.active) stopPlayback();
+});
 $("scrub").addEventListener("input", () => selectTime(state.start + Number($("scrub").value)));
 $("point-details").addEventListener("toggle", () => {
   if ($("point-details").open && state.points.length) {
@@ -531,4 +833,5 @@ $("point-details").addEventListener("toggle", () => {
 $("prev-page").addEventListener("click", () => { state.page--; renderTable(); });
 $("next-page").addEventListener("click", () => { state.page++; renderTable(); });
 $("retry").addEventListener("click", () => state.retry?.());
+armPlayHint();
 boot();

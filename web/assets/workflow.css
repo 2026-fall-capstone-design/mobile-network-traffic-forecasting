@@ -1,0 +1,170 @@
+/* Four editorial studies. The stages describe the analysis, not its measured data. */
+.workflow-plate {
+  --wf-ink:#204f3e;
+  --wf-brass:#9a3c27;
+  --wf-rule:#c1c6b8;
+  --wf-paper:#f1f1e8;
+  --wf-speed:2; /* Every principal movement takes twice its prior duration. */
+  --wf-ease:cubic-bezier(.25,.7,.27,1);
+  --wf-loop-ease:cubic-bezier(.45,0,.55,1);
+  --wf-gap:clamp(22px,3.6vw,58px);
+  color:var(--ink);
+}
+.wf-grid {
+  list-style:none; padding:0; margin:0;
+  display:grid; grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:clamp(33px,4.6vw,76px) var(--wf-gap);
+}
+.wf-step { min-width:0; position:relative; display:grid; grid-template-rows:auto 1fr; }
+.wf-stage {
+  display:grid; place-items:center; overflow:hidden;
+  background:radial-gradient(ellipse at 50% 100%,var(--wf-field),var(--wf-stage) 75%);
+  aspect-ratio:2.08;
+}
+.wf-step--times { --wf-field:#e2eadd; --wf-stage:#e8ece1; }
+.wf-step--grid { --wf-field:#d6e2d7; --wf-stage:#e4eae1; }
+.wf-step--models { --wf-field:#e2e8d7; --wf-stage:#e9ebde; }
+.wf-step--context { --wf-field:#eae1d5; --wf-stage:#efe9df; }
+.wf-art { display:block; width:72%; max-width:393px; overflow:visible; }
+.wf-label { align-self:start; margin-top:clamp(13px,1.7vw,24px); }
+.wf-label h3 { margin:0; font-size:clamp(20px,2.23vw,35px); letter-spacing:-.057em; line-height:1.12; font-weight:760; }
+.wf-label p { margin:5px 0 0; font-size:clamp(13px,1.14vw,16px); color:#4e5a52; line-height:1.45; }
+.wf-label a {
+  display:flex; align-items:center; justify-content:flex-start; min-height:35px;
+  gap:12px; color:inherit; text-decoration:none;
+}
+.wf-label a::after { content:""; position:absolute; inset:0; }
+.wf-label a svg { flex:none; color:var(--wf-ink); transition:transform 220ms var(--wf-ease); }
+.wf-step:is(:hover,:focus-within) .wf-label a { color:var(--wf-ink); }
+.wf-step:is(:hover,:focus-within) .wf-label a svg { transform:translateX(3px); }
+.wf-label a:focus-visible::after { outline:2px solid var(--wf-ink); outline-offset:5px; }
+
+/* Chart and map drawing tokens. Decorative geometry never imports source data. */
+.wf-id { fill:var(--wf-brass); font:9px var(--mono); letter-spacing:.065em; }
+.wf-id-subtle { fill:#40594b; }
+.wf-draft,.wf-axis,.wf-construction,.wf-contour,.wf-line-ink,.wf-line-brass { fill:none; }
+.wf-draft { stroke:#bac8b8; stroke-width:.58; }
+.wf-axis { stroke:#728778; stroke-width:.78; }
+.wf-construction { stroke:#7c9886; stroke-dasharray:2 4; stroke-width:.65; }
+.wf-error-field { fill:#93432920; }
+.wf-shadow { fill:#26433130; filter:blur(4px); transform:translateY(7px); }
+.wf-deck { fill:#688675; stroke:#476a58; stroke-width:.85; }
+.wf-deck-top { fill:#e7ebe0; stroke:#486a58; }
+.wf-cell { stroke:#dae5d5; stroke-width:.6; }
+.wf-contour { stroke:#ecf0df; stroke-width:1.1; }
+.wf-lock { fill:#a74c33; stroke:#f3dad0; stroke-width:.66; }
+.wf-line-brass { stroke:var(--wf-brass); stroke-width:1.45; }
+.wf-line-ink { stroke:var(--wf-ink); stroke-width:2.3; }
+.wf-bar { fill:#527563; stroke:#315642; stroke-width:.5; }
+.wf-bar-cap { stroke:#c6d7bd; stroke-width:1; }
+.wf-predict { stroke-dasharray:4 2.5; stroke-width:1.85; }
+.wf-actual-point { fill:var(--wf-ink); stroke:var(--wf-paper); stroke-width:1; }
+.wf-forecast-point { fill:var(--wf-paper); stroke:var(--wf-brass); stroke-width:1.65; }
+.wf-trace-glow,.wf-city-sweep { display:none; }
+
+@media (prefers-reduced-motion:no-preference) {
+  /* Reserve a crisp, readable still during a pause and before first intersection. */
+  [data-wf-motion] :is(.wf-clip,.wf-measure,.wf-city-sweep,.wf-plane,.wf-shadow,.wf-register,.wf-metric,.wf-sample,.wf-future) {
+    animation-iteration-count:infinite; animation-direction:alternate; animation-fill-mode:both; animation-play-state:paused;
+  }
+  [data-wf-motion] .wf-step.is-visible :is(.wf-clip,.wf-measure,.wf-city-sweep,.wf-plane,.wf-shadow,.wf-register,.wf-metric,.wf-sample,.wf-future) {
+    animation-play-state:running;
+  }
+  [data-wf-motion] .wf-step.has-entered .wf-trace-glow,[data-wf-motion] .wf-step.has-entered .wf-city-sweep { display:inline; }
+  [data-wf-motion] .wf-step.has-entered .wf-trace-base { opacity:.68; }
+  [data-wf-motion] .wf-step.has-entered .wf-clip { animation-name:wf-read; animation-duration:calc(1180ms * var(--wf-speed)); animation-timing-function:var(--wf-loop-ease); }
+  [data-wf-motion] .wf-step.has-entered .wf-measure {
+    animation-name:wf-reflect; animation-duration:calc(1180ms * var(--wf-speed)); animation-timing-function:var(--wf-loop-ease);
+  }
+  [data-wf-motion] .wf-step.has-entered .wf-city-sweep {
+    animation-name:wf-survey; animation-duration:calc(950ms * var(--wf-speed)); animation-timing-function:var(--wf-loop-ease);
+  }
+  [data-wf-motion] .wf-step.has-entered :is(.wf-plane,.wf-register) {
+    animation-name:wf-plane; animation-duration:calc(950ms * var(--wf-speed)); animation-timing-function:var(--wf-loop-ease);
+  }
+  [data-wf-motion] .wf-step.has-entered .wf-shadow {
+    animation-name:wf-shadow; animation-duration:calc(950ms * var(--wf-speed)); animation-timing-function:var(--wf-loop-ease);
+  }
+  [data-wf-motion] .wf-step.has-entered .wf-metric {
+    transform-box:view-box; transform-origin:74px top;
+    animation-name:wf-measure-bar; animation-duration:calc(790ms * var(--wf-speed));
+    animation-delay:calc(var(--wf-i)*115ms * var(--wf-speed)); animation-timing-function:var(--wf-loop-ease);
+  }
+  [data-wf-motion] .wf-step.has-entered .wf-sample {
+    transform-box:view-box; transform-origin:50% 65%;
+    animation-name:wf-context; animation-duration:calc(500ms * var(--wf-speed));
+    animation-delay:calc(var(--wf-i)*75ms * var(--wf-speed)); animation-timing-function:var(--wf-loop-ease);
+  }
+  [data-wf-motion] .wf-step.has-entered .wf-future {
+    animation-name:wf-dock; animation-duration:calc(670ms * var(--wf-speed));
+    animation-delay:calc(670ms * var(--wf-speed)); animation-timing-function:var(--wf-loop-ease);
+  }
+  @keyframes wf-read { from{transform:translateX(0)} to{transform:translateX(262px)} }
+  @keyframes wf-reflect { 0%,35%{opacity:.42} 73%{opacity:1} 100%{opacity:.6} }
+  @keyframes wf-survey { from{transform:translateX(6px)} to{transform:translateX(220px)} }
+  @keyframes wf-plane { from{transform:translateY(-5px)} to{transform:translateY(1px)} }
+  @keyframes wf-shadow { from{opacity:.37;transform:translateY(9px)} to{opacity:.86;transform:translateY(7px)} }
+  @keyframes wf-measure-bar { 0%,9%{transform:scaleX(.72)} 85%,100%{transform:scaleX(1)} }
+  @keyframes wf-context { from{transform:translateY(0)} to{transform:translateY(-4px)} }
+  @keyframes wf-dock { from{transform:translateX(-5px);opacity:.62} to{transform:translateX(1px);opacity:1} }
+}
+@media (max-width:900px) {
+  .wf-stage { aspect-ratio:1.67; }
+}
+@media (max-width:560px) {
+  .wf-grid { grid-template-columns:minmax(0,1fr); gap:34px; }
+  .wf-stage { aspect-ratio:1.85; }
+  .wf-art { width:73%; }
+  .wf-label { margin-top:9px; }
+  .wf-label h3 { font-size:22px; }
+  .wf-label p { margin:1px 0 0; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .wf-label a svg { transition:none; }
+  .wf-step:is(:hover,:focus-within) .wf-label a svg { transform:none; }
+}
+
+/* Dataset & Evaluation: timestamp pairing, not an additional forecast chart. */
+.wf-pair-plate {
+  --wf-actual-strip:#2d5947;
+  --wf-predicted-strip:#a14932;
+  --wf-eval-dim:#4d5a50;
+  width:77%;
+}
+.wf-pair-cue,.wf-pair-missing-text {
+  fill:var(--wf-eval-dim);
+  font:9.4px var(--mono);
+  letter-spacing:.025em;
+}
+.wf-pair-actual-text { fill:var(--wf-actual-strip); }
+.wf-pair-predicted-text,.wf-pair-missing-text { fill:var(--wf-predicted-strip); }
+.wf-pair-missing-text { font-size:8.6px; }
+.wf-pair-time,.wf-pair-rails,.wf-pair-links,.wf-pair-missing-link,
+.wf-pair-count,.wf-pair-skip,.wf-pair-register,.wf-pair-gap { fill:none; }
+.wf-pair-time,.wf-pair-links { stroke:#8d9d8a; stroke-width:.78; }
+.wf-pair-rails { stroke:#aab2a3; stroke-width:.65; }
+.wf-pair-missing-link,.wf-pair-gap { stroke:#976651; stroke-width:.9; stroke-dasharray:2 2; }
+.wf-pair-actual rect { fill:var(--wf-actual-strip); }
+.wf-pair-predicted rect { fill:var(--wf-predicted-strip); }
+.wf-pair-actual path,.wf-pair-predicted path { fill:none; stroke:#f7ead7; stroke-width:.78; opacity:.65; }
+.wf-pair-predicted path { stroke-dasharray:2 1.1; }
+.wf-pair-count { stroke:var(--wf-actual-strip); stroke-width:1.2; stroke-linejoin:round; stroke-linecap:round; }
+.wf-pair-skip { stroke:var(--wf-predicted-strip); stroke-width:1.1; }
+.wf-pair-register { stroke:#7e7e66; stroke-width:.65; }
+.wf-pair-scan { display:none; }
+@media (max-width:900px) { .wf-pair-plate { width:82%; } }
+
+@media (prefers-reduced-motion:no-preference) {
+  [data-wf-motion] .wf-step.has-entered .wf-pair-scan {
+    display:inline;
+    animation:wf-pair-align calc(1750ms * var(--wf-speed)) var(--wf-loop-ease) infinite alternate both paused;
+  }
+  [data-wf-motion] .wf-step.is-visible .wf-pair-scan { animation-play-state:running; }
+  @keyframes wf-pair-align {
+    0%,8% { transform:translateX(0); }
+    25% { transform:translateX(32px); }
+    46%,57% { transform:translateX(64px); }
+    76% { transform:translateX(96px); }
+    94%,100% { transform:translateX(128px); }
+  }
+}
