@@ -43,6 +43,19 @@ PDF의 기준 평가 후보는 1,284,300개, 유효 표본은 1,283,738개입니
 Git에서 제외되는 데이터는 팀 저장 공간에 보관하고,
 실험 기록에 파일 위치와 다운로드·생성 방법을 남깁니다.
 
+## 연구기록 1426 웹 파일 생성
+
+로컬에 복원한 `final_forecast_and_actuals_E.npz`가 있을 때 실행합니다. 변환 입력은 실제값·최종 예측값·유효 마스크·셀 ID·UTC 시각을 포함한 공식 평가 구간입니다.
+
+```bash
+uv run --locked --group archive python scripts/export_research_1426.py /path/to/final_forecast_and_actuals_E.npz --output web/data/research/gecos-r30-1426
+uv run --locked python -m traffic_forecasting check-data --site web
+```
+
+생성된 시계열과 지도는 원 척도 값을 유지합니다. 연구 코드·가중치·전체 30일 데이터와 PC 경로가 담긴 복원 명세는 로컬에 보관합니다.
+
+밀라노 관측은 Telecom Italia가 Harvard Dataverse에 공개한 2013년 통신 활동량입니다. 게시된 평가 데이터베이스에는 원본의 ODbL 1.0을 적용합니다. [Telecom Italia 자료](https://doi.org/10.7910/DVN/EGZHFV) · [from BigDataChallenge contest](https://theodi.fbk.eu/openbigdata/) · [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/)
+
 ## 합성 데모
 
 아래는 현재 실행 가능한 [1시간 합성 데모](../docs/demo-protocol.md)의 안내입니다.
@@ -122,7 +135,7 @@ uv run --locked python scripts/check_reproducibility.py
 
 기본 출력 위치인 `web/data/`를 갱신합니다.
 현재 생성기는 실행할 때마다 해당 예제 하나를 담은 `manifest.json`을 작성합니다.
-여러 실험을 등록한 경우에는 기존 목록을 합치는 처리가 필요합니다.
+다른 실험은 상위 `catalog.json`에서 별도 manifest로 등록합니다.
 
 원본 합성 CSV 자체를 다시 만들 때만 다음 명령을 먼저 실행합니다.
 

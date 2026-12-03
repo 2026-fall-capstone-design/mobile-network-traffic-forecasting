@@ -7,7 +7,7 @@
 Python으로 데이터를 처리하고 예측·평가한 결과를 JSON으로 저장합니다.
 정적 웹은 이 결과를 읽어 시계열 차트와 모델별 지표를 보여 줍니다.
 
-[데모 보기](https://2026-fall-capstone-design.github.io/mobile-network-traffic-forecasting/) ·
+[연구 대시보드 보기](https://2026-fall-capstone-design.github.io/mobile-network-traffic-forecasting/) ·
 [팀 작업 보드](https://github.com/orgs/2026-fall-capstone-design/projects/1) ·
 [협업 안내](CONTRIBUTING.md)
 
@@ -32,21 +32,18 @@ Python으로 데이터를 처리하고 예측·평가한 결과를 JSON으로 �
 [연구기록 안내](docs/research/README.md)와
 [643–773번 GECOS 후속 연구 요약](docs/research/gecos-0643-0773-summary.md)을 확인합니다.
 
-## 현재 구현: 합성 데모
+## 밀라노 900셀 연구 대시보드
 
-| 구성 | 내용 |
-|---|---|
-| 데이터 | 3개 셀의 96시간 합성 시계열 |
-| 기준 모델 | 직전 값 예측, 24시간 전 값 예측 |
-| 평가 | 마지막 24시간의 72개 표본으로 MAE, RMSE, Macro RMSE 계산 |
-| 웹 | 실험·모델·셀 선택, 표시 구간 변경, 차트·수치 표·평가 결과 조회 |
-| 자동화 | PR 검사, 예제 결과 재현성 확인, GitHub Pages 배포 |
+기본 실험은 연구기록 1426의 최종 하이브리드 모델입니다. 2013년 11월 밀라노에서 10분마다 기록한 Internet activity와 해당 시점의 예측값을 셀별로 확인할 수 있습니다.
 
-현재 데모는 데이터부터 웹까지 연결한 [1시간 합성 예제](docs/demo-protocol.md)입니다.
-연구용 10분 자료·공통 마스크·MAPE·3시드 결과의 실행 및 웹 연동은 후속 구현 대상입니다.
-연구에 사용할 모델과 구조는 아직 정하지 않았습니다.
-데이터 특성, 기준 모델 대비 예측 오차, 실행 시간과 메모리 사용량을 비교해 선정합니다.
-선정 기준과 실험 조건은 [공통 실험 규약](docs/research-protocol.md)에 기록합니다.
+| 평가 범위 | micro MAPE | micro MAE | macro MAPE | macro MAE |
+| --- | ---: | ---: | ---: | ---: |
+| 900셀 · 1,427개 타깃 시각 · 유효 1,283,738쌍 | 8.9497% | 27.8014 | 8.9540% | 27.7958 |
+
+셀을 고르면 실제값·예측값·오차가 나타납니다. 격자 지도에서는 같은 시각의 여러 셀을 비교할 수 있습니다. 예를 들어 밀라노 시각 11월 28일 10:50에 셀 5341은 실제 10.73, 예측 23.61입니다.
+전체 지표의 평가 범위는 셀이나 표시 구간을 변경해도 유지됩니다. 실험 선택기에서 [기존 합성 예제](docs/demo-protocol.md)도 열 수 있습니다.
+
+[모델과 실험 경과](docs/research/gecos-0975-1439-summary.md) · [데이터 형식과 검산 방법](docs/web-data-contract.md)
 
 ## 빠른 시작
 
@@ -65,7 +62,7 @@ uv sync --locked
 `uv sync --locked`는 `uv.lock`에 기록된 의존성으로 `.venv`를 구성합니다.
 아래 명령도 저장소 최상위 폴더에서 실행합니다.
 
-### 2. 웹 데모 열기
+### 2. 대시보드 열기
 
 ```bash
 uv run --locked python -m http.server 8000 --bind 127.0.0.1 --directory web
@@ -113,7 +110,7 @@ docs/              # 실험 규약과 팀 기록
 | TabICL의 과거 시도·실패·정정과 재사용 근거 확인 | [연구기록 아카이브](docs/research/README.md) |
 | 팀 간 연구 결과 전달 | [결과 교환 형식](docs/experiment-results.md) |
 | 문서 제목·표·근거 표기 통일 | [문서 작성 기준](docs/document-style.md) |
-| 합성 예측 결과를 웹에 연결 | [웹 데이터 규약](docs/web-data-contract.md) |
+| 연구·합성 예측 결과를 웹에 연결 | [웹 데이터 규약](docs/web-data-contract.md) |
 | 화면 수정, 로컬 확인, 배포 | [웹 개발 안내](web/README.md) |
 | 역할 분담, 실험·회의 결과 기록 | [진행 기록 안내](docs/progress/README.md) |
 | 프로젝트 구성의 결정 배경 확인 | [주요 결정](docs/decisions.md) |

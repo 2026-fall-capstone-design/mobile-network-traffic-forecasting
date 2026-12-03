@@ -1,0 +1,46 @@
+{
+  "schema_version": "2.0",
+  "run_id": "gecos-r30-1426",
+  "record": 1426,
+  "model_id": "gecos-rctl-tabicl-hybrid",
+  "model_name": "GECOS\u2013TabICLv2 hybrid",
+  "protocol_id": "Milan-900-10min-v1.2",
+  "unit": "Internet activity",
+  "timezone": "Europe/Rome",
+  "split": "evaluation",
+  "independent_test": false,
+  "horizon_minutes": 10,
+  "context_steps": 8,
+  "evaluation_target_indices": [
+    2893,
+    4320
+  ],
+  "validation_target_indices": [
+    2888,
+    4320
+  ],
+  "time_axis_path": "time-axis.json",
+  "cells_path": "cells.json",
+  "metrics_path": "metrics.json",
+  "series_template": "series/{cell_id}.json",
+  "grid_template": "grid/{block}.bin",
+  "grid_block_steps": 6,
+  "grid_encoding": "float64-le/time,cell,actual-predicted",
+  "grid_scale_min": -0.350213736642217,
+  "grid_scale_max": 6347.693270790666,
+  "grid_error_abs_max": 3690.797163429495,
+  "grid_activity_p95": 891.7747417367818,
+  "grid_error_abs_p95": 102.1819940908843,
+  "paired_source_sha256": "3a1efb49a7d13802ff7435bf68279f86f0b99fd43ec2082775db49128190c64d",
+  "original_prediction_sha256": "99e04d6e7ca815022c0633f23f30965386cf7c6d78ac80d7d27eddb5383bfaac",
+  "grid_values_sha256": "80529785b74f31cac96b0605b5870f0e4e701a4d2408de5f5571e2a806083517",
+  "source": {
+    "owner": "Telecom Italia",
+    "title": "Telecommunications - SMS, Call, Internet - MI",
+    "url": "https://doi.org/10.7910/DVN/EGZHFV",
+    "credit": "from BigDataChallenge contest",
+    "credit_url": "https://theodi.fbk.eu/openbigdata/",
+    "license": "ODbL 1.0",
+    "license_url": "https://opendatacommons.org/licenses/odbl/1-0/"
+  }
+}
