@@ -4,11 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0a0a0a">
-  <meta name="description" content="Explore mobile network traffic forecasts, compare model performance, and review the dataset and evaluation setup. The current version uses synthetic demo data.">
+  <meta name="description" content="Explore mobile network traffic forecasts, compare model performance, and review the dataset and evaluation setup. Explore ten-minute forecasts for 900 Milan cells.">
   <title>Traffic Lab | Mobile Network Traffic Forecasting</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
   <link rel="stylesheet" href="./assets/style.css">
   <script defer src="./assets/vendor/chart.umd.min.js"></script>
+  <link rel="stylesheet" href="./assets/research-view.css">
+  <link rel="stylesheet" href="./assets/research-map.css">
+  <script defer src="./assets/research-map.js"></script>
   <script defer src="./assets/app.js"></script>
 </head>
 <body>
@@ -52,7 +55,7 @@
           </p>
 
           <p class="notice" id="dataset-notice">
-            DEMO MODE · Results use synthetic data and do not represent actual research performance.
+            Milan · 900 cells · 10-minute forecasts
           </p>
 
           <div class="cta-row">
@@ -159,10 +162,9 @@
           </label>
 
           <label>
-            Cell
-            <select id="cell" disabled>
-              <option>Loading...</option>
-            </select>
+            Cell ID
+            <input id="cell" type="text" inputmode="numeric" list="cell-options" autocomplete="off" disabled>
+            <datalist id="cell-options"></datalist>
           </label>
 
           <label>
@@ -174,6 +176,13 @@
             </select>
           </label>
 
+        </div>
+
+        <div class="target-controls" id="target-controls" hidden>
+          <label>Target time in Milan
+            <input id="target-time" type="datetime-local" step="600">
+          </label>
+          <button type="button" class="btn btn-ghost btn-sm" id="reference">Inspect reference · Cell 5341, Nov 28 at 10:50</button>
         </div>
 
         <div class="status" id="status" role="status" aria-live="polite">
@@ -218,7 +227,7 @@
               <canvas
                 id="forecast"
                 role="img"
-                aria-label="Time series comparing actual traffic with predicted traffic. The chart draws itself over time. See the data table below for exact values.">
+                aria-label="Time series comparing actual and predicted traffic. Use the time controls or open the data table for individual readings.">
               </canvas>
             </div>
 
@@ -231,8 +240,13 @@
             </div>
 
             <p class="muted" id="chart-range"></p>
+            <dl class="point-readout" id="point-readout" aria-label="Values at selected target">
+              <div><dt>Actual</dt><dd id="target-actual">—</dd></div>
+              <div><dt>Predicted</dt><dd id="target-predicted">—</dd></div>
+              <div><dt>Prediction error</dt><dd id="target-error">—</dd></div>
+            </dl>
 
-            <details class="data-details">
+            <details class="data-details" id="point-details">
               <summary>View Data Table</summary>
 
               <div class="table-scroll"
@@ -246,15 +260,21 @@
 
                   <thead>
                     <tr>
-                      <th scope="col">Timestamp (UTC)</th>
+                      <th id="time-heading" scope="col">Target time</th>
                       <th scope="col">Actual</th>
                       <th scope="col">Predicted</th>
+                      <th scope="col">Prediction error</th>
                     </tr>
                   </thead>
 
                   <tbody id="point-rows"></tbody>
                 </table>
 
+              </div>
+              <div class="table-pagination" id="table-pagination" hidden>
+                <button type="button" class="btn btn-ghost btn-sm" id="prev-page">Previous</button>
+                <span id="page-range"></span>
+                <button type="button" class="btn btn-ghost btn-sm" id="next-page">Next</button>
               </div>
             </details>
 
@@ -278,6 +298,8 @@
         </div>
       </section>
 
+      <section id="research-grid" class="section" hidden aria-label="Traffic grid"></section>
+
       <!-- Model Performance (dark) -->
       <section class="section"
                id="metrics-section"
@@ -286,7 +308,7 @@
 
           <div class="section-head">
             <p class="eyebrow">Model Performance</p>
-            <h2 id="metrics-title">Comparing Prediction Accuracy</h2>
+            <h2 id="metrics-title">Evaluation Results</h2>
             <p class="chart-caption" id="metric-scope"></p>
           </div>
 
@@ -296,28 +318,11 @@
             not affect these scores. Lower errors indicate better predictions.
           </p>
 
-          <div class="kpis">
-
-            <article class="panel kpi">
-              <h3>MAE <span>Mean Absolute Error</span></h3>
-              <p id="mae">—</p>
-            </article>
-
-            <article class="panel kpi">
-              <h3>RMSE <span>Root Mean Squared Error</span></h3>
-              <p id="rmse">—</p>
-            </article>
-
-            <article class="panel kpi">
-              <h3>Macro RMSE <span>Average RMSE Across Cells</span></h3>
-              <p id="macro-rmse">—</p>
-            </article>
-
-          </div>
+          <div class="kpis" id="kpis"></div>
 
           <div class="bento">
 
-            <div class="panel metric-chart">
+            <div id="metric-chart-panel" class="panel metric-chart">
               <div class="chart-wrap small">
                 <canvas
                   id="metric-chart"
@@ -332,18 +337,8 @@
                  aria-label="Comparison of evaluation metrics across models">
 
               <table>
-                <caption>
-                  Model performance on the same evaluation samples
-                </caption>
-
-                <thead>
-                  <tr>
-                    <th scope="col">Model</th>
-                    <th scope="col">MAE</th>
-                    <th scope="col">RMSE</th>
-                    <th scope="col">Macro RMSE</th>
-                  </tr>
-                </thead>
+                <caption id="metric-caption">Evaluation metrics</caption>
+                <thead><tr id="metric-headings"></tr></thead>
 
                 <tbody id="metric-rows"></tbody>
               </table>
@@ -369,6 +364,7 @@
               <p class="muted" id="dataset-description"></p>
 
               <dl id="record"></dl>
+              <p id="attribution" hidden></p>
             </div>
 
            
