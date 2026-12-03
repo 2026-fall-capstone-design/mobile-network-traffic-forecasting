@@ -1,0 +1,188 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "run_id",
+    "record",
+    "protocol_id",
+    "unit",
+    "timezone",
+    "split",
+    "independent_test",
+    "horizon_minutes",
+    "context_steps",
+    "evaluation_target_indices",
+    "validation_target_indices",
+    "series_template",
+    "grid_template",
+    "grid_block_steps",
+    "grid_encoding",
+    "model_id",
+    "model_name",
+    "time_axis_path",
+    "cells_path",
+    "metrics_path",
+    "grid_scale_min",
+    "grid_scale_max",
+    "grid_error_abs_max",
+    "grid_activity_p95",
+    "grid_error_abs_p95",
+    "paired_source_sha256",
+    "original_prediction_sha256",
+    "grid_values_sha256",
+    "source"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "2.0"
+    },
+    "run_id": {
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9_-]+$"
+    },
+    "record": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "protocol_id": {
+      "const": "Milan-900-10min-v1.2"
+    },
+    "unit": {
+      "const": "Internet activity"
+    },
+    "timezone": {
+      "const": "Europe/Rome"
+    },
+    "split": {
+      "const": "evaluation"
+    },
+    "independent_test": {
+      "const": false
+    },
+    "horizon_minutes": {
+      "const": 10
+    },
+    "context_steps": {
+      "const": 8
+    },
+    "evaluation_target_indices": {
+      "const": [
+        2893,
+        4320
+      ]
+    },
+    "validation_target_indices": {
+      "const": [
+        2888,
+        4320
+      ]
+    },
+    "series_template": {
+      "const": "series/{cell_id}.json"
+    },
+    "grid_template": {
+      "const": "grid/{block}.bin"
+    },
+    "grid_block_steps": {
+      "const": 6
+    },
+    "grid_encoding": {
+      "const": "float64-le/time,cell,actual-predicted"
+    },
+    "model_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "model_name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "time_axis_path": {
+      "type": "string",
+      "minLength": 1
+    },
+    "cells_path": {
+      "type": "string",
+      "minLength": 1
+    },
+    "metrics_path": {
+      "type": "string",
+      "minLength": 1
+    },
+    "grid_scale_min": {
+      "type": "number"
+    },
+    "grid_scale_max": {
+      "type": "number"
+    },
+    "grid_error_abs_max": {
+      "type": "number"
+    },
+    "grid_activity_p95": {
+      "type": "number"
+    },
+    "grid_error_abs_p95": {
+      "type": "number"
+    },
+    "paired_source_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "original_prediction_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "grid_values_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "owner",
+        "title",
+        "url",
+        "credit",
+        "credit_url",
+        "license",
+        "license_url"
+      ],
+      "properties": {
+        "owner": {
+          "type": "string",
+          "minLength": 1
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "url": {
+          "type": "string",
+          "format": "uri",
+          "pattern": "^https://"
+        },
+        "credit": {
+          "type": "string",
+          "minLength": 1
+        },
+        "credit_url": {
+          "type": "string",
+          "format": "uri",
+          "pattern": "^https://"
+        },
+        "license": {
+          "type": "string",
+          "minLength": 1
+        },
+        "license_url": {
+          "type": "string",
+          "format": "uri",
+          "pattern": "^https://"
+        }
+      }
+    }
+  }
+}
