@@ -1,0 +1,185 @@
+/* The replay console keeps the plot, selected timestamp and readouts in one visual unit. */
+.player.replay-console {
+  display:grid;
+  grid-template-columns:auto minmax(0,1fr) minmax(13rem,auto);
+  grid-template-areas:"controls track stamp";
+  align-items:center;
+  gap:16px clamp(13px,2.2vw,32px);
+  margin-top:18px;
+  border:1px solid #d0d9ce;
+  border-top-color:#9aaf9d;
+  padding:12px clamp(12px,1.9vw,25px);
+  background:#f1f4eb;
+}
+.replay-controls {grid-area:controls; display:flex; align-items:stretch; gap:12px;}
+.replay-step,.player .replay-toggle {
+  display:inline-flex;
+  justify-content:center;
+  align-items:center;
+  min-height:44px;
+  border:1px solid #a0b1a1;
+  border-radius:2px;
+  background:#fdfdf7;
+  color:#254d3b;
+  transition:background-color 170ms ease-out,border-color 170ms ease-out,color 170ms ease-out;
+}
+.replay-step {width:44px; padding:0;}
+.replay-step:not(:disabled):is(:hover,:focus-visible) {color:#182b21; background:#dce8d8; border-color:#557961;}
+.replay-step:disabled,.player .replay-toggle:disabled {opacity:.46;cursor:default;}
+.player .replay-toggle {min-width:93px; padding-inline:10px; gap:7px; border-color:#2c5542; background:#2c5542;color:#fbfbf4;}
+.player .replay-toggle:not(:disabled):is(:hover,:focus-visible) {color:#fff; background:#204031; border-color:#204031;}
+.player .replay-toggle[data-playing="true"] {background:#3a654d; color:#fffdf6;}
+.player .replay-toggle[data-playing="true"]:hover {background:#2e5541;color:#fffdf6;}
+.replay-controls svg {width:16px;height:16px;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none;}
+.replay-controls .replay-stop-icon,.replay-controls [data-playing="true"] .replay-start-icon {display:none;}
+.replay-controls [data-playing="true"] .replay-stop-icon {display:block;}
+.replay-controls .replay-start-icon {fill:currentColor;}
+.replay-track {grid-area:track; align-self:center; min-width:0;}
+.replay-track-heading {
+  display:flex;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:5px;
+  color:#304a3c;
+  font:400 10px/1.4 var(--mono);
+  letter-spacing:.07em;
+  text-transform:uppercase;
+}
+.replay-track-heading label {display:inline; margin:0;color:inherit;font:inherit;letter-spacing:inherit;}
+#replay-position {white-space:nowrap;font-variant-numeric:tabular-nums;}
+.player.replay-console input[type="range"] {
+  display:block;
+  appearance:none;
+  width:100%;
+  height:33px;
+  border:0;
+  border-radius:2px;
+  padding:0;
+  margin:1px 0 0;
+  cursor:default;
+  background:transparent;
+}
+.replay-track input::-webkit-slider-runnable-track {
+  height:4px;
+  border-radius:2px;
+  background:linear-gradient(to right,#40694e 0,#40694e var(--replay-progress,0%),#b7c6b7 var(--replay-progress,0%),#b7c6b7 100%);
+}
+.replay-track input::-moz-range-track {height:4px; border-radius:2px; background:#b7c6b7;}
+.replay-track input::-moz-range-progress {height:4px; border-radius:2px; background:#40694e;}
+.replay-track input::-webkit-slider-thumb {
+  appearance:none;
+  margin-top:-6px;
+  width:16px;
+  height:16px;
+  border:2px solid #fbfcf6;
+  box-shadow:0 0 0 1px #335e47;
+  border-radius:50%;
+  background:#335e47;
+}
+.replay-track input::-moz-range-thumb {
+  width:12px;
+  height:12px;
+  border:2px solid #fbfcf6;
+  box-shadow:0 0 0 1px #335e47;
+  border-radius:50%;
+  background:#335e47;
+}
+.replay-stamp {grid-area:stamp; padding-left:clamp(8px,1.55vw,22px); border-left:1px solid #bac6b9;}
+.replay-stamp .playhead {display:block; color:#284737; font-weight:600; font-variant-numeric:tabular-nums;}
+#replay-local,#replay-utc {display:block; width:max-content;max-width:100%;}
+#replay-utc {color:#4c6455;font-weight:500;}
+.replay-stamp-hint {display:block; margin-top:3px; color:#4c6455;font-size:11px; line-height:1.4;}
+#point-readout > :first-child dt::before,#point-readout > :nth-child(2) dt::before {
+  content:"";display:inline-block;width:.55em;height:.55em;margin-right:.58em;background:var(--chart-actual);border-radius:50%;vertical-align:.055em;
+}
+#point-readout > :nth-child(2) dt::before {background:var(--chart-predicted);border-radius:0;transform:rotate(45deg);}
+#target-error[data-direction="over"] {color:var(--chart-predicted);}
+#target-error[data-direction="under"] {color:var(--chart-actual);}
+@media (max-width:820px) {
+  .player.replay-console {grid-template-columns:auto minmax(0,1fr);grid-template-areas:"controls stamp" "track track";gap:9px 12px;}
+  .replay-stamp {padding-left:11px;}
+  .player.replay-console input[type="range"] {height:39px;}
+}
+@media (max-width:430px) {
+  .player.replay-console {grid-template-columns:1fr;grid-template-areas:"controls" "track" "stamp";padding:11px 12px;}
+  .replay-controls .replay-toggle {flex:1;}
+  .replay-stamp {border-left:0;border-top:1px solid #c8d4c5;padding:8px 0 0;}
+}
+@media (prefers-reduced-motion:reduce) {.replay-controls button {transition:none;}}
+@media (max-width:360px) {
+  #point-readout {grid-template-columns:minmax(0,1fr);}
+  #point-readout > div {display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:8px 11px;}
+  #point-readout > div + div {border-left:0;border-top:1px solid var(--line);}
+  #point-readout dd {font-size:15px;white-space:nowrap;margin-block:0;}
+}
+
+/* Replay-only compositing layer: cursor and line markers travel without repainting plots. */
+.replay-chart-cursor {
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  pointer-events:none;
+}
+.replay-track {position:relative;}
+.replay-track[data-moving="true"] input::-webkit-slider-thumb {opacity:0;}
+.replay-track[data-moving="true"] input::-moz-range-thumb {opacity:0;}
+.replay-track[data-moving="true"] input::-webkit-slider-runnable-track {
+  background:#b7c6b7;
+}
+.replay-track[data-moving="true"] input::-moz-range-progress {background:#b7c6b7;}
+.replay-track[data-moving="true"]::before,
+.replay-track[data-moving="true"]::after {content:"";position:absolute;pointer-events:none;bottom:14.5px;}
+.replay-track[data-moving="true"]::before {
+  height:4px;border-radius:2px;left:0;width:var(--replay-visual-progress,0%);
+  background:#40694e;
+}
+.replay-track[data-moving="true"]::after {
+  left:clamp(8px,var(--replay-visual-progress,0%),calc(100% - 8px));
+  width:16px;height:16px;bottom:8.5px;box-sizing:border-box;
+  transform:translateX(-50%);
+  border-radius:50%;border:2px solid #fbfcf6;box-shadow:0 0 0 1px #335e47;background:#335e47;
+}
+/* Exact text remains the sole exposed value. The muted visual afterimage occupies no layout. */
+.replay-roll-shell {display:inline-block;position:relative;overflow:clip;vertical-align:top;max-width:100%;}
+.replay-roll-current {display:block;}
+.replay-roll-old {position:absolute;display:block;inset:0;pointer-events:none;opacity:0;white-space:nowrap;}
+.replay-roll-old::before {content:attr(data-text);}
+@media (max-width:820px) {
+  .replay-track[data-moving="true"]::before {bottom:17.5px;}
+  .replay-track[data-moving="true"]::after {bottom:11.5px;}
+}
+
+/* A slightly raised copper outline invites the first replay without moving
+   the button or extending its hit area. The fixed inter-button gap fits its peak. */
+.player .replay-toggle {position:relative;}
+.player .replay-toggle[data-play-hint]::after {
+  content:"";
+  position:absolute;
+  inset:-8px -8px;
+  border:6px solid #a74730;
+  border-radius:9px;
+  box-shadow:0 0 0 1px #a7473024;
+  pointer-events:none;
+}
+.player .replay-toggle[data-play-hint]:is(:disabled,:focus-visible,[data-playing="true"])::after {
+  visibility:hidden;
+}
+@media (prefers-reduced-motion:no-preference) {
+  .player .replay-toggle[data-play-hint]::after {
+    animation:replay-invitation 2.18s cubic-bezier(.33,0,.28,1) 2;
+    animation-play-state:paused;
+  }
+  .player .replay-toggle[data-play-hint-visible]:not(:disabled,:focus-visible,[data-playing="true"])::after {
+    animation-play-state:running;
+  }
+  @keyframes replay-invitation {
+    0%,100% {inset:-8px -8px;box-shadow:0 0 0 1px #a7473024;}
+    54% {inset:-11px -10px;box-shadow:0 0 0 1px #a747303b;}
+    84% {inset:-8px -8px;box-shadow:0 0 0 1px #a7473024;}
+  }
+}
+.replay-controls:has(.replay-step:focus-visible) .replay-toggle[data-play-hint]::after {
+  visibility:hidden;
+  animation-play-state:paused;
+}

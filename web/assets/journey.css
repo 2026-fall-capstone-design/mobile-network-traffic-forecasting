@@ -1,0 +1,36 @@
+/* Editorial motion at the section boundary; the document scrolls natively. */
+.forecast-method {position:relative;scroll-margin-block-start:-48px;}
+.forecast-method::before,.forecast-method::after {
+  content:"";
+  position:absolute;
+  inset-block-start:0;
+  pointer-events:none;
+  height:1px;
+}
+.forecast-method::before {inset-inline:0;background:#dddacf;}
+.forecast-method::after {
+  inset-inline-start:max(var(--pad),calc((100% - var(--wrap)) / 2));
+  width:clamp(38px,7vw,102px);
+  background:#a94831;
+}
+@media (prefers-reduced-motion:no-preference) {
+  @supports (animation-timeline:view()) {
+    .forecast-method {
+      view-timeline-name:--method-edge;
+      view-timeline-axis:block;
+    }
+    .forecast-method::after {
+      transform-origin:left center;
+      animation:journey-edge linear both;
+      animation-timeline:--method-edge;
+      animation-range:entry 0px entry 235px;
+    }
+  }
+  @keyframes journey-edge {
+    from {transform:scaleX(.06);opacity:.35;}
+    to {transform:none;opacity:1;}
+  }
+}
+@media (max-width:820px) {
+  .forecast-method {scroll-margin-block-start:-22px;}
+}

@@ -35,7 +35,6 @@
     let selected = cellIndex.get(Number(cellId)) ?? 0;
     let tick = Number.isInteger(timeIndex) && timeIndex >= 0 && timeIndex < times.length ? timeIndex : 0;
     let errorMode = false;
-    let open = false;
     let alive = true;
     let playing = false;
     let timer;
@@ -48,9 +47,7 @@
       <div class="wrap">
         <div class="section-head"><h2>Traffic across Milan</h2>
           <p class="chart-caption">Explore observed traffic, forecasts and errors across the 30 × 30 study grid.</p></div>
-        <div class="grid-open-row"><button class="btn btn-ghost" id="grid-toggle" type="button"
-            aria-expanded="false" aria-controls="grid-panel">Open traffic grid</button></div>
-        <div class="panel grid-surface" id="grid-panel" hidden>
+        <div class="panel grid-surface" id="grid-panel">
           <div class="grid-tools">
             <div class="grid-mode" role="group" aria-label="Map view">
               <button type="button" id="grid-compare" class="grid-btn" aria-pressed="true">Actual &amp; predicted</button>
@@ -88,6 +85,14 @@
     const el = id => root.querySelector(`#grid-${id}`);
     const canvases = [el("a"), el("b")];
     const surface = el("views");
+    // Keep selections and data synchronized even below the fold; paint pixels
+    // only when the map is in or just about to enter the viewport.
+    let surfaceVisible = !("IntersectionObserver" in window);
+    const paintObserver = "IntersectionObserver" in window ? new IntersectionObserver(([entry]) => {
+      surfaceVisible = entry.isIntersecting;
+      if (surfaceVisible && alive) render();
+    }, {rootMargin: "120px"}) : null;
+    paintObserver?.observe(surface);
     const info = el("selection");
     const float = el("float");
     const actRange = Math.max(1, manifest.grid_activity_p95 ?? manifest.grid_scale_max);
@@ -119,12 +124,12 @@
       return [frame.data.getFloat64(offset,true), frame.data.getFloat64(offset + 8,true)];
     }
     function render() {
-      if (!open) return;
       const [a, b] = values(selected);
       el("cell").textContent = `Cell ${cells[selected].id}`;
       el("actual").textContent = shown(a);
       el("predicted").textContent = shown(b);
       el("error").textContent = shown(b-a);
+      if (!surfaceVisible) return;
       canvases.forEach((canvas, m) => {
         if (errorMode && m === 1) return;
         const ctx = canvas.getContext("2d");
@@ -205,7 +210,7 @@
       finally { if (pending?.request === request) pending = null; }
     }
     async function showFrame() {
-      if (!open || !alive) return false;
+      if (!alive) return false;
       const run = ++revision, block = Math.floor(tick / manifest.grid_block_steps);
       if (frame?.block === block) { render(); return true; }
       if (!cache.has(block)) {
@@ -215,13 +220,13 @@
       el("retry").hidden = true;
       try {
         const data = await readBlock(block);
-        if (run !== revision || !alive || !open) return false;
+        if (run !== revision || !alive) return false;
         frame = {block,data};
         el("status").textContent = "";
         render();
         return true;
       } catch (e) {
-        if (run !== revision || !alive || !open || e.name === "AbortError") return false;
+        if (run !== revision || !alive || e.name === "AbortError") return false;
         frame = null;
         stop();
         el("status").textContent = "Could not load this time interval.";
@@ -247,9 +252,9 @@
       return loaded;
     }
     async function step() {
-      if (!alive || !playing || !open || tick === times.length-1) { stop(); return; }
+      if (!alive || !playing || tick === times.length-1) { stop(); return; }
       await selectTime(tick+1, true);
-      if (alive && playing && open) timer = setTimeout(step, 550);
+      if (alive && playing) timer = setTimeout(step, 550);
     }
     function tileAt(event) {
       const bounds = event.currentTarget.getBoundingClientRect();
@@ -282,14 +287,6 @@
       });
       canvas.addEventListener("pointerleave", () => { float.hidden = true; });
     });
-    el("toggle").onclick = () => {
-      open = !open;
-      el("panel").hidden = !open;
-      el("toggle").textContent = open ? "Close traffic grid" : "Open traffic grid";
-      el("toggle").setAttribute("aria-expanded",String(open));
-      if (open) { updateTime(); void showFrame(); }
-      else { ++revision; stop(); pending?.controller.abort(); pending = null; float.hidden = true; }
-    };
     el("compare").onclick = () => mode(false);
     el("errors").onclick = () => mode(true);
     el("retry").onclick = () => void showFrame();
@@ -311,15 +308,17 @@
       el("play").setAttribute("aria-label", "Pause map timeline");
       info.setAttribute("aria-live","off");
       if (tick === times.length-1) await selectTime(0,true);
-      if (alive && open && playing) timer = setTimeout(step,550);
+      if (alive && playing) timer = setTimeout(step,550);
     };
     mode(false);
     updateTime();
+    void showFrame();
     return {
       selectCell: id => selectCell(id),
       selectTime: index => selectTime(index),
       destroy() {
         alive = false; ++revision; clearTimeout(timer); pending?.controller.abort(); cache.clear();
+        paintObserver?.disconnect();
         root.replaceChildren(); root.hidden = true;
       }
     };

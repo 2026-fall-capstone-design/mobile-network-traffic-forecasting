@@ -1,0 +1,67 @@
+/* A quiet help section: questions first, examples only on demand. */
+.project-faq {
+  --bg:#f8f7ef;
+  --faq-rule:#c9cfc2;
+  --faq-mark:#376150;
+  padding-block:clamp(53px,7.4vw,105px);
+}
+.project-faq-inner {
+  display:grid;
+  grid-template-columns:minmax(160px,.58fr) minmax(0,1.42fr);
+  gap:clamp(26px,7vw,108px);
+  align-items:start;
+}
+.project-faq-heading .eyebrow { margin:0 0 10px; }
+.project-faq-heading h2 { font-size:clamp(42px,5.4vw,75px); letter-spacing:-.052em; }
+.project-faq-list { border-top:1px solid var(--faq-rule); }
+.project-faq-list details { border-bottom:1px solid var(--faq-rule); }
+.project-faq-list summary {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) 21px;
+  align-items:center;
+  gap:16px;
+  list-style:none;
+  min-height:60px;
+  padding:clamp(13px,1.4vw,20px) 0;
+  color:var(--ink);
+  font-size:clamp(16px,1.53vw,21px);
+  font-weight:700;
+  line-height:1.32;
+  letter-spacing:-.024em;
+  transition:color 200ms ease;
+}
+.project-faq-list summary::-webkit-details-marker { display:none; }
+.project-faq-list summary:is(:hover,:focus-visible),.project-faq-list details[open] summary { color:var(--accent); }
+.project-faq-mark { display:grid; place-items:center; inline-size:19px; block-size:19px; color:var(--faq-mark); }
+.project-faq-mark::before,.project-faq-mark::after {
+  content:""; grid-area:1/1; inline-size:14px; block-size:1px; background:currentColor;
+}
+.project-faq-mark::after { transform:rotate(90deg); transition:transform 230ms var(--atlas-ease),opacity 180ms ease; }
+.project-faq-list details[open] .project-faq-mark::after { transform:rotate(0); opacity:0; }
+.project-faq-answer {
+  padding:0 30px clamp(16px,1.9vw,26px) 0;
+  color:var(--muted);
+  font-size:clamp(14px,1.24vw,17px);
+  line-height:1.6;
+}
+.project-faq-answer p { margin:0; max-width:66ch; }
+.project-faq-answer strong { color:var(--ink); font-weight:720; }
+.project-faq-answer a { color:var(--accent); text-underline-offset:.24em; font-weight:700; }
+@media (max-width:640px) {
+  .project-faq-inner { grid-template-columns:1fr; gap:23px; }
+  .project-faq-answer { padding-right:10px; }
+}
+@media(prefers-reduced-motion:no-preference) {
+  @supports selector(details::details-content) {
+    @supports (interpolate-size:allow-keywords) {
+      .project-faq-list { interpolate-size:allow-keywords; }
+      .project-faq-list details::details-content {
+        block-size:0;
+        overflow:clip;
+        opacity:0;
+        transition:block-size 285ms var(--atlas-ease),opacity 180ms ease-out,content-visibility 285ms allow-discrete;
+      }
+      .project-faq-list details[open]::details-content { block-size:auto; opacity:1; }
+    }
+  }
+}

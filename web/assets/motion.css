@@ -1,0 +1,106 @@
+/* Signal Atlas — motion tokens; measured data and its controls are unchanged. */
+:root {
+  --motion-out: cubic-bezier(.22, 1, .36, 1);
+  --motion-swift: 180ms;
+  --motion-reveal: 640ms;
+  --signal-observed: #d3f27c;
+  --signal-forecast: #f4a97e;
+}
+
+.hero h1 .title-mask {
+  display: block;
+  padding-block: .035em .075em;
+  margin-block: -.035em -.075em;
+  overflow: clip;
+  white-space: normal;
+}
+.hero h1 .title-motion { display: block; white-space: normal; }
+.hero h1 .title-main { color: var(--ink); }
+.hero .cta-row .btn-primary { gap: 16px; }
+.cta-arrow { display: inline-block; font-size: 20px; line-height: 1; transition: transform var(--motion-swift) var(--motion-out); }
+.hero .cta-row .btn-primary:is(:hover,:focus-visible) .cta-arrow { transform: translate(3px, 3px); }
+
+.hero-figure { border-color: #49634e; background: #14251c; }
+.signal-stage {
+  display: block; min-height: auto; position: relative; aspect-ratio: 640/445;
+  background: #14251c; isolation: isolate;
+}
+.signal-art {
+  position: absolute; inset: 0;
+  transform: translate3d(var(--signal-x, 0px), var(--signal-y, 0px), 0) scale(var(--signal-zoom, 1));
+  transition: transform 420ms var(--motion-out);
+}
+.signal-art img, .signal-overlay { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.signal-overlay { pointer-events: none; }
+.signal-route, .signal-packet { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.signal-route { stroke: var(--signal-observed); stroke-width: 1.7; opacity: .75; }
+.signal-route.is-forecast { stroke: var(--signal-forecast); stroke-dasharray: 6 5; opacity: .83; }
+.signal-packet { stroke: var(--signal-observed); opacity: 0; stroke-width: 3.3; stroke-dasharray: 16 84; stroke-dashoffset: 16; }
+.signal-packet.outgoing { stroke: var(--signal-forecast); }
+.signal-hub { fill: #e6fac4; stroke: #284638; stroke-width: 1; }
+.signal-halo { fill: none; stroke: var(--signal-observed); opacity: .33; }
+.signal-key { display: flex; gap: 8px 16px; align-items: center; flex-wrap: wrap; padding: 9px 14px; background: #1b3024; color: #d5e7d5; font: 500 10px/1.3 var(--mono); }
+.signal-key span::before { content: ""; display: inline-block; vertical-align: middle; margin-right: 6px; width: 16px; border-top: 2px solid var(--signal-observed); }
+.signal-key span + span::before { border-top: 2px dashed var(--signal-forecast); }
+
+.story-band { --story-progress: 1; margin-top: 18px; padding: 15px clamp(12px, 2vw, 24px) 12px; border: 1px solid #bacab9; background: #e3ecdf; }
+.story-label, .story-steps { display: flex; justify-content: space-between; gap: 10px; }
+.story-label { margin-bottom: 14px; color: var(--muted); font: 650 10px/1.35 var(--mono); text-transform: uppercase; letter-spacing: .06em; }
+.story-rail { height: 4px; position: relative; background: #cad8c8; }
+.story-rail > span { position: absolute; inset: 0; transform-origin: left; transform: scaleX(var(--story-progress)); background: linear-gradient(90deg,#2f633e 12%,#638344 60%,#a24f30); }
+.story-steps { list-style: none; margin: 8px 0 0; padding: 0; color: var(--ink); font-size: 13px; font-weight: 680; }
+.story-steps li span { color: #385845; font: 500 10px/1 var(--mono); margin-right: 5px; }
+
+.method-figure { grid-column: 1; margin: 11px 0 0; padding: 12px 12px 10px; border: 1px solid var(--line); background: #f1f4ed; max-width: 465px; }
+.method-figure svg { width: 100%; height: auto; display: block; }
+.method-key { display: flex; justify-content: space-between; gap: 6px; font-weight: 650; color: var(--ink); font-size: 12px; }
+.method-figure figcaption { margin-top: 10px; color: var(--muted); font: 500 10px/1.3 var(--mono); text-transform: uppercase; }
+#record-section .record-text { grid-template-rows: auto auto auto auto; }
+#record-section .record dl { grid-row: 2 / span 3; }
+#record-section #attribution { grid-row: 5; }
+.nav a[aria-current="location"] { color: var(--accent); border-bottom-color: var(--accent); }
+.info-card a, .footer-col a { transition: text-underline-offset var(--motion-swift) var(--motion-out), color var(--motion-swift); }
+.info-card a:is(:hover,:focus-visible), .footer-col a:is(:hover,:focus-visible) { text-underline-offset: .34em; }
+.filters { transition: border-top-color var(--motion-swift); }
+.filters:focus-within { border-top-color: var(--chart-predicted); }
+
+@media (prefers-reduced-motion:no-preference) {
+  .signal-stage.is-sending .signal-packet { animation: run-signal 1450ms 250ms linear 1 both; }
+  .signal-stage.is-sending .incoming.alt { animation-delay: 440ms; }
+  .signal-stage.is-sending .outgoing { animation-delay: 1240ms; }
+  .signal-stage.is-sending .outgoing.alt { animation-delay: 1440ms; }
+  .signal-stage.is-sending .signal-halo { animation: signal-handoff 1150ms 900ms var(--motion-out) 1; }
+}
+@keyframes run-signal {
+  0% { stroke-dashoffset: 16; opacity: 0; }
+  14% { opacity: 1; }
+  75% { opacity: .95; }
+  100% { stroke-dashoffset: -100; opacity: 0; }
+}
+@keyframes signal-handoff {
+  0% { r: 6; opacity: 0; }
+  30% { opacity: .9; }
+  100% { r: 23; opacity: 0; }
+}
+@media (max-width: 570px) {
+  #record-section .record-text { grid-template-rows: auto; }
+  #record-section .record dl, #record-section #attribution { grid-row: auto; }
+  .signal-key { padding: 7px 10px; }
+  .hero-figure .figure-bar { padding-inline: 10px; font-size: 9px; }
+  .story-steps { font-size: 12px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .signal-art, .cta-arrow { transform: none !important; transition: none !important; }
+  .story-rail > span { transform: none; }
+}
+/* An explicit anchor remains the no-JS fallback; the live section wins after scrolling. */
+body:has(.nav a[aria-current="location"]) .nav a:not([aria-current]):not(:hover):not(:focus-visible) {
+  color: var(--muted); border-bottom-color: transparent;
+}
+.external-arrow { display: inline-block; flex: none; vertical-align: -.14em; margin-inline-start: .3em; }
+@media (max-width: 570px) {
+  .hero h1 { max-width: none; font-size: clamp(35px, 9.4vw, 52px); }
+  .hero .cta-row { gap: 8px; }
+  .hero .cta-row .btn { padding-inline: 12px; font-size: 13px; }
+  .hero .cta-row .btn-primary { gap: 8px; }
+}
