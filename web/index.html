@@ -157,7 +157,10 @@
           </ol>
         </figure>
         <div class="method-note">
-          <p class="method-model">Each cell gets four RCTL forecasts, one from each way of grouping Milan’s cells. TabICLv2 uses past ratios of observed traffic to the average forecast to make two corrected forecasts. The final model blends both with a weighted average of the four RCTL forecasts, then subtracts a fixed amount.</p>
+          <div class="method-model">
+            <p><strong>GECOS baseline.</strong> UPC groups cells by when their traffic peaks. A separate RCTL model forecasts traffic in each of the two groups. We trained this setup three times and averaged the three forecasts for each cell and timestamp.</p>
+            <p><strong>Final hybrid.</strong> Four ways of grouping cells give four RCTL forecasts per cell. TabICLv2 uses past ratios of observed to forecast traffic to produce two corrections. The hybrid combines these with a weighted average of the four forecasts and subtracts a fixed offset.</p>
+          </div>
           <a href="#record-section">Data and evaluation
             <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M4 4l8 8m-6 0h6V6"/></svg>
           </a>
@@ -474,7 +477,8 @@
 
             <div class="legend" aria-hidden="true">
               <span class="actual">Actual</span>
-              <span class="predicted">Predicted</span>
+              <span class="predicted" id="legend-predicted">Predicted</span>
+              <span class="baseline" id="legend-baseline" hidden>GECOS baseline</span>
             </div>
 
             <div class="chart-wrap">
@@ -509,15 +513,16 @@
               </div>
               <div class="replay-stamp">
                 <span class="playhead" id="playhead"><span id="replay-local"></span><span id="replay-utc"></span></span>
-                <span class="replay-stamp-hint" id="replay-instruction">Follow both traces one timestamp at a time.</span>
+                <span class="replay-stamp-hint" id="replay-instruction">Follow the forecasts one timestamp at a time.</span>
               </div>
             </div>
 
             <p class="muted" id="chart-range"></p>
             <dl class="point-readout" id="point-readout" aria-label="Values at selected target">
               <div><dt>Actual</dt><dd id="target-actual">—</dd></div>
-              <div><dt>Predicted</dt><dd id="target-predicted">—</dd></div>
-              <div><dt>Prediction error</dt><dd id="target-error">—</dd></div>
+              <div><dt id="predicted-label">Predicted</dt><dd id="target-predicted">—</dd></div>
+              <div id="other-readout" hidden><dt id="other-label">Comparison</dt><dd id="target-other">—</dd></div>
+              <div><dt id="error-label">Prediction error</dt><dd id="target-error">—</dd></div>
             </dl>
 
             <details class="data-details" id="point-details">
@@ -536,8 +541,9 @@
                     <tr>
                       <th id="time-heading" scope="col">Target time</th>
                       <th scope="col">Actual</th>
-                      <th scope="col">Predicted</th>
-                      <th scope="col">Prediction error</th>
+                      <th id="predicted-heading" scope="col">Predicted</th>
+                      <th id="other-heading" scope="col" hidden>Comparison</th>
+                      <th id="error-heading" scope="col">Prediction error</th>
                     </tr>
                   </thead>
 
@@ -553,7 +559,7 @@
             </details>
 
             <h3 class="sub-title">
-              Prediction Error (Predicted − Actual)
+              Prediction Error (Predicted − Actual)<span id="error-model"></span>
             </h3>
 
             <p class="muted">
@@ -590,6 +596,27 @@
           </p>
 
           <div class="kpis" id="kpis"></div>
+
+          <div class="research-comparison" id="research-comparison" hidden>
+            <h3>GECOS and the final hybrid</h3>
+            <p id="comparison-gain"></p>
+            <div class="table-scroll" tabindex="0" aria-label="Milan forecast comparison">
+              <table>
+                <caption>All 900 cells · shared evaluation period</caption>
+                <thead><tr><th scope="col">Local result</th><th scope="col">Micro MAPE</th><th scope="col">Micro MAE</th></tr></thead>
+                <tbody id="comparison-rows"></tbody>
+              </table>
+            </div>
+            <details class="data-details">
+              <summary>See the three GECOS training runs</summary>
+              <p>Each run uses a different random seed. The score mean averages the three run scores. The ensemble averages the three predictions at each timestamp before measuring its error.</p>
+              <table>
+                <thead><tr><th scope="col">Run</th><th scope="col">Micro MAPE</th><th scope="col">Micro MAE</th></tr></thead>
+                <tbody id="seed-rows"></tbody>
+              </table>
+            </details>
+            <p id="paper-result"></p>
+          </div>
 
           <div class="bento">
 
@@ -653,13 +680,13 @@
           <details name="traffic-lab-faq">
             <summary>What does this site forecast?<span class="project-faq-mark" aria-hidden="true"></span></summary>
             <div class="project-faq-answer">
-              <p>The Milan study forecasts mobile internet activity for each grid cell in the next 10-minute interval. Four RCTL forecasts start from the cell’s eight most recent readings. TabICLv2 combines those readings with time information and features from the RCTL forecasts to help correct the prediction. See <a href="#method">How we forecast</a> for the model overview. Use <strong>Cell ID</strong> or select a tile on the Milan map to explore another cell.</p>
+              <p>Both Milan models forecast internet activity ten minutes ahead for each cell. GECOS uses two UPC groups and an RCTL forecaster for each group. The hybrid combines four ways of grouping cells with TabICLv2 corrections. See <a href="#method">How we forecast</a> for the two approaches. Select a cell to compare their forecasts against the same observations.</p>
             </div>
           </details>
           <details name="traffic-lab-faq">
             <summary>What is the difference between Actual and Predicted?<span class="project-faq-mark" aria-hidden="true"></span></summary>
             <div class="project-faq-answer">
-              <p><strong>Actual</strong> is the recorded activity; <strong>Predicted</strong> is what the model forecast for the same cell and time. On <a href="#forecast-section">Forecast vs. Actual</a>, select a point or move the timeline to see the exact pair. In the Milan map’s side-by-side view, both maps use the same color scale, so you can compare activity directly. Values at or above the top of the scale share the same color.</p>
+              <p><strong>Actual</strong> is the recorded activity. The <a href="#forecast-section">Milan chart</a> overlays both model forecasts on the same observations. Move the timeline to read all three values. The model selector controls the error bars, the predicted map and the headline scores. Both maps use the same color scale.</p>
             </div>
           </details>
           <details name="traffic-lab-faq">

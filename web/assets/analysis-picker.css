@@ -78,6 +78,8 @@
 .picker-art-description { color:#4b5b51; font-size:12px; line-height:1.42; margin:0; }
 .picker-illustration[data-empty] { display:none; }
 .picker-choices { padding:16px clamp(9px,1.05vw,16px); min-width:0; }
+/* With an upward-opening panel, anchor options to the trigger as preview text changes height. */
+.picker-panel[data-above] .picker-choices { align-self: end; }
 .picker-choices-label { margin:0 6px 10px; }
 .picker-option-list { display:grid; max-height:min(290px,55vh); overflow:auto; }
 .picker-option {

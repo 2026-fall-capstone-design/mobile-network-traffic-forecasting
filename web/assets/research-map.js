@@ -25,7 +25,8 @@
     return Number.isFinite(value) ? number.format(value) : "—";
   }
 
-  function mount(root, {manifest, cells, times, baseUrl, cellId, timeIndex, onSelectCell, onSelectTime}) {
+  function mount(root, {manifest, cells, times, baseUrl, cellId, timeIndex, comparison, comparisonRoot,
+                        useBaseline = false, onSelectCell, onSelectTime}) {
     const formatter = new Intl.DateTimeFormat("en-GB", {
       timeZone: manifest.timezone, year: "numeric", month: "2-digit", day: "2-digit",
       hour: "2-digit", minute: "2-digit", hourCycle: "h23"
@@ -118,10 +119,20 @@
     stamp.min = timeKeys[0];
     stamp.max = timeKeys.at(-1);
 
+    function selectModel(baseline) {
+      useBaseline = baseline;
+      const label = baseline ? comparison.model_name : manifest.model_name;
+      el("title-b").textContent = "Predicted activity · " + label;
+      el("title-a").textContent = errorMode ? "Prediction error · " + label : "Actual activity";
+      float.hidden = true;
+      render();
+    }
     function values(i) {
       if (!frame || frame.block !== Math.floor(tick / manifest.grid_block_steps)) return [NaN, NaN];
       const offset = ((tick % manifest.grid_block_steps) * cells.length + i) * 16;
-      return [frame.data.getFloat64(offset,true), frame.data.getFloat64(offset + 8,true)];
+      const {paired, baseline} = frame.data;
+      return [paired.getFloat64(offset, true), useBaseline ? baseline.getFloat64(offset / 2, true)
+        : paired.getFloat64(offset + 8, true)];
     }
     function render() {
       const [a, b] = values(selected);
@@ -169,7 +180,7 @@
       el("errors").setAttribute("aria-pressed", String(error));
       el("figure-b").hidden = error;
       surface.classList.toggle("single", error);
-      el("title-a").textContent = error ? "Prediction error (predicted − actual)" : "Actual activity";
+      selectModel(useBaseline);
       grad.classList.toggle("signed", error);
       el("scale-low").textContent = error ? `≤ ${shown(-errRange)}` : shown(actMin);
       el("scale-high").textContent = `≥ ${shown(error ? errRange : actRange)}`;
@@ -191,16 +202,23 @@
       if (pending?.block === block) return pending.request;
       pending?.controller.abort();
       const controller = new AbortController();
-      const base = new URL(baseUrl, document.baseURI);
-      const url = new URL(manifest.grid_template.replace("{block}", String(block)), base);
-      if (url.origin !== base.origin || !url.pathname.startsWith(base.pathname)) throw Error("Invalid grid path.");
-      const request = (async () => {
-        const response = await fetch(url,{signal:controller.signal});
+      const rows = Math.min(manifest.grid_block_steps, times.length - block * manifest.grid_block_steps);
+      async function download(template, directory, channels) {
+        const base = new URL(directory, document.baseURI);
+        const url = new URL(template.replace("{block}", String(block)), base);
+        if (url.origin !== base.origin || !url.pathname.startsWith(base.pathname)) throw Error("Invalid grid path.");
+        const response = await fetch(url, {signal:controller.signal});
         if (!response.ok) throw Error("Grid download failed.");
         const bytes = await response.arrayBuffer();
-        const rows = Math.min(manifest.grid_block_steps, times.length - block * manifest.grid_block_steps);
-        if (bytes.byteLength !== rows * cells.length * 16) throw Error("Incomplete grid data.");
-        const data = new DataView(bytes);
+        if (bytes.byteLength !== rows * cells.length * 8 * channels) throw Error("Incomplete grid data.");
+        return new DataView(bytes);
+      }
+      const request = (async () => {
+        const [paired, baseline] = await Promise.all([
+          download(manifest.grid_template, baseUrl, 2),
+          comparison ? download(comparison.grid_template, comparisonRoot, 1) : null,
+        ]);
+        const data = {paired, baseline};
         if (cache.size >= 3) cache.delete(cache.keys().next().value);
         cache.set(block, data);
         return data;
@@ -314,6 +332,7 @@
     updateTime();
     void showFrame();
     return {
+      selectModel,
       selectCell: id => selectCell(id),
       selectTime: index => selectTime(index),
       destroy() {

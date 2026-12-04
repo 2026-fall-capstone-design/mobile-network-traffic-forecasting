@@ -26,6 +26,7 @@ const replayTiming = {
 };
 const state = {
   catalog: null, entry: null, manifest: null, root: dataRoot, metrics: null,
+  comparison: null, comparisonRoot: null, displayedModel: "",
   times: [], localTimes: [], cells: [], points: [], cellId: "", demoRun: null,
   index: 0, start: 0, end: 0, page: 0, epoch: 0, controller: null,
   charts: [], metricChart: null, grid: null, timer: 0, retry: null, demoObserver: null,
@@ -39,8 +40,11 @@ function dateFormatter(zone) {
 }
 function isResearch() { return state.entry?.kind === "research"; }
 function selectedModel() {
-  return isResearch() ? state.manifest.model_name
+  return isResearch() ? (baselineSelected() ? state.comparison.model_name : state.manifest.model_name)
     : state.demoRun.models.find((model) => model.id === $("model").value).label;
+}
+function baselineSelected() {
+  return isResearch() && state.comparison?.model_id === $("model").value;
 }
 function cellNumber(value) { return Number.isFinite(value) ? detailNumber.format(value) : "—"; }
 function errorOf(point) {
@@ -61,10 +65,24 @@ function safeUrl(path, base = dataRoot) {
   }
   return url;
 }
-async function json(path, base = state.root) {
+async function resultFile(path, base) {
   const response = await fetch(safeUrl(path, base), { signal: state.controller.signal });
   if (!response.ok) throw new Error("Could not load the selected results. Try again.");
-  return response.json();
+  return response;
+}
+async function json(path, base = state.root) {
+  return (await resultFile(path, base)).json();
+}
+async function loadComparison(path) {
+  const root = new URL("./", safeUrl(path));
+  const model = await json(path, dataRoot);
+  return {...model, cells: await json(model.cells_path, root)};
+}
+async function baselineSeries(id) {
+  const path = state.comparison.series_template.replace("{cell_id}", id);
+  const bytes = await (await resultFile(path, state.comparisonRoot)).arrayBuffer();
+  if (bytes.byteLength !== state.times.length * 8) throw new Error("Incomplete baseline series.");
+  return new DataView(bytes);
 }
 function begin(retry, resetRun = false) {
   state.controller?.abort();
@@ -131,10 +149,13 @@ async function loadRun() {
     state.entry = entry;
     state.manifest = manifest;
     state.root = new URL("./", safeUrl(entry.path));
+    state.comparison = null;
+    state.comparisonRoot = null;
     if (isResearch()) {
       if (manifest.schema_version !== "2.0" || manifest.run_id !== entry.id) throw new Error("Unexpected research manifest.");
-      const [times, cells, metrics] = await Promise.all([
+      const [times, cells, metrics, comparison] = await Promise.all([
         json(manifest.time_axis_path), json(manifest.cells_path), json(manifest.metrics_path),
+        entry.comparison_path ? loadComparison(entry.comparison_path) : null,
       ]);
       if (epoch !== state.epoch) return;
       state.times = times;
@@ -142,7 +163,16 @@ async function loadRun() {
       state.cells = cells;
       state.metrics = metrics;
       state.index = Math.max(0, times.indexOf(REFERENCE_TIME));
-      options("model", [[manifest.model_id, manifest.model_name]]);
+      const models = [[manifest.model_id, manifest.model_name]];
+      if (comparison) {
+        if (comparison.run_id !== entry.id || comparison.model_id === manifest.model_id) {
+          throw new Error("Unexpected research comparison.");
+        }
+        state.comparison = comparison;
+        state.comparisonRoot = new URL("./", safeUrl(entry.comparison_path));
+        models.push([comparison.model_id, comparison.model_name]);
+      }
+      options("model", models);
       setCells(cells, cells.find((cell) => cell.id === 5341)?.id ?? cells[0].id);
       options("period", [["144", "24 hours"], ["36", "6 hours"], ["all", "Full evaluation"]]);
       $("target-time").min = state.localTimes[0].replace(" ", "T");
@@ -172,16 +202,26 @@ async function loadCell(epoch, desiredIndex) {
   const cell = state.cells.find((item) => String(item.id) === cellId);
   if (!cell) throw new Error("Choose one of the published cell IDs.");
   const path = isResearch() ? state.manifest.series_template.replace("{cell_id}", cellId) : cell.path;
-  const series = await json(path);
+  const [series, baseline] = await Promise.all([
+    json(path), state.comparison ? baselineSeries(cellId) : null,
+  ]);
   if (epoch !== state.epoch) return;
   if (String(series.cell_id) !== cellId) throw new Error("The series does not match the selected cell.");
   if (isResearch()) {
     if (![series.actual, series.predicted, series.valid].every((v) => v?.length === state.times.length)) {
       throw new Error("The cell series does not match the evaluation timeline.");
     }
-    state.points = state.times.map((timestamp, i) => ({
-      timestamp, actual: series.actual[i], predicted: series.predicted[i], valid: Boolean(series.valid[i]),
-    }));
+    const useBaseline = baselineSelected();
+    state.points = state.times.map((timestamp, i) => {
+      const rawBaseline = baseline?.getFloat64(i * 8, true);
+      const baselineValue = Number.isFinite(rawBaseline) ? rawBaseline : null;
+      if (baseline && Boolean(series.valid[i]) !== Number.isFinite(rawBaseline)) {
+        throw new Error("The baseline forecasts do not match the evaluation mask.");
+      }
+      return {timestamp, actual: series.actual[i], valid: Boolean(series.valid[i]),
+        predicted: useBaseline ? baselineValue : series.predicted[i],
+        other: useBaseline ? series.predicted[i] : baselineValue};
+    });
     if (desiredIndex !== undefined) state.index = desiredIndex;
   } else {
     if (series.run_id !== state.entry.id || series.model_id !== $("model").value || !series.points?.length) {
@@ -193,6 +233,7 @@ async function loadCell(epoch, desiredIndex) {
     state.index = state.times.length - 1;
   }
   state.cellId = cellId;
+  state.displayedModel = $("model").value;
   finish();
   renderMetrics();
   renderRecord();
@@ -201,11 +242,13 @@ async function loadCell(epoch, desiredIndex) {
     if (!state.grid) {
       state.grid = window.ResearchGrid.mount($("research-grid"), {
         manifest: state.manifest, cells: state.cells, times: state.times, baseUrl: state.root,
-        cellId: Number(cellId), timeIndex: state.index,
+        cellId: Number(cellId), timeIndex: state.index, comparison: state.comparison,
+        comparisonRoot: state.comparisonRoot, useBaseline: baselineSelected(),
         onSelectCell: (id) => selectCell(String(id)),
         onSelectTime: (index) => selectTime(index),
       });
     } else {
+      state.grid.selectModel(baselineSelected());
       state.grid.selectCell(Number(cellId));
       state.grid.selectTime(state.index);
     }
@@ -356,6 +399,7 @@ function updateReadout(animate = false) {
   $("target-time").setCustomValidity("");
   exactText($("target-actual"), cellNumber(point.actual), animate);
   exactText($("target-predicted"), cellNumber(point.predicted), animate);
+  if (state.comparison) exactText($("target-other"), cellNumber(point.other), animate);
   const error = errorOf(point);
   exactText($("target-error"), cellNumber(error), animate);
   $("target-error").dataset.direction = error > 0 ? "over" : error < 0 ? "under" : "";
@@ -471,7 +515,10 @@ function renderTable() {
   const end = Math.min(start + PAGE_SIZE, state.end);
   const rows = state.points.slice(start, end).map((p, j) => {
     const i = start + j;
-    const r = row([state.localTimes[i], cellNumber(p.actual), cellNumber(p.predicted), cellNumber(errorOf(p))]);
+    const values = [state.localTimes[i], cellNumber(p.actual), cellNumber(p.predicted)];
+    if (state.comparison) values.push(cellNumber(p.other));
+    values.push(cellNumber(errorOf(p)));
+    const r = row(values);
     if (i === state.index) r.setAttribute("aria-current", "true");
     return r;
   });
@@ -600,9 +647,9 @@ const targetCursor = {
     replayMotion.layers.delete(chart);
   },
 };
-function renderWindow() {
+function renderWindow(keepWindow = false) {
   stopPlayback();
-  setWindow();
+  if (keepWindow !== true) setWindow();
   for (const chart of state.charts) chart.destroy();
   state.charts = [];
   const points = state.points.slice(state.start, state.end);
@@ -615,11 +662,28 @@ function renderWindow() {
   $("scrub").min = 0;
   $("scrub").max = points.length - 1;
   const css = theme($("forecast"));
+  const compare = Boolean(state.comparison), useBaseline = baselineSelected();
+  const selectedLabel = compare ? (useBaseline ? "GECOS baseline" : "Final hybrid") : "Predicted";
+  const otherLabel = useBaseline ? "Final hybrid" : "GECOS baseline";
+  const selectedColor = css(useBaseline ? "--chart-baseline" : "--chart-predicted");
+  const otherColor = css(useBaseline ? "--chart-predicted" : "--chart-baseline");
+  $("point-readout").classList.toggle("baseline-selected", useBaseline);
+  $("legend-predicted").textContent = compare ? "Final hybrid" : "Predicted";
+  $("legend-baseline").hidden = !compare;
+  $("other-readout").hidden = !compare;
+  $("predicted-label").textContent = $("predicted-heading").textContent = selectedLabel;
+  $("other-label").textContent = $("other-heading").textContent = otherLabel;
+  $("other-heading").hidden = !compare;
+  $("error-model").textContent = compare ? " · " + selectedLabel : "";
+  $("error-label").textContent = $("error-heading").textContent = compare ? selectedLabel + " error" : "Prediction error";
   const errors = points.map(errorOf);
   const configs = [
     {id: "forecast", type: "line", y: unit, datasets: [
       {label: "Actual", data: points.map((p) => p.actual), borderColor: css("--chart-actual"), backgroundColor: css("--chart-actual")},
-      {label: "Predicted", data: points.map((p) => p.predicted), borderColor: css("--chart-predicted"), backgroundColor: css("--chart-predicted"), borderDash: [6, 4]},
+      {label: selectedLabel, data: points.map((p) => p.predicted), borderColor: selectedColor,
+        backgroundColor: selectedColor, borderDash: useBaseline ? [2, 3] : [6, 4]},
+      ...(compare ? [{label: otherLabel, data: points.map((p) => p.other), borderColor: otherColor,
+        backgroundColor: otherColor, borderDash: useBaseline ? [6, 4] : [2, 3]}] : []),
     ]},
     {id: "error-chart", type: "bar", y: "Prediction error (" + unit + ")", datasets: [
       {label: "Predicted − Actual", data: errors, backgroundColor: errors.map((v) => v >= 0 ? css("--chart-over") : css("--chart-under"))},
@@ -632,7 +696,7 @@ function renderWindow() {
         responsive: true, maintainAspectRatio: false, animation: false, spanGaps: false,
         interaction: {mode: "index", intersect: false},
         onClick: (_, hits) => { if (hits.length) selectTime(state.start + hits[0].index, false, true); },
-        elements: {line: {borderWidth: 2}, point: {radius: points.length > 150 ? 0 : 2, hoverRadius: 4}},
+        elements: {line: {borderWidth: 2}, point: {radius: points.length > (compare ? 72 : 150) ? 0 : 2, hoverRadius: 4}},
         plugins: {legend: {display: false}, tooltip: {
           backgroundColor: "#18251c",
           titleColor: "#ffffff",
@@ -653,7 +717,11 @@ function renderWindow() {
         }}},
         scales: {
           x: {grid: {display: false}, ticks: {font: {size: 10}, maxRotation: 0, maxTicksLimit: 6,
-            callback(value) { const label = this.getLabelForValue(value); return labels[0].slice(0,10) === labels.at(-1).slice(0,10) ? label.slice(11) : label.slice(5); },
+            callback(value) {
+              const label = this.getLabelForValue(value);
+              return labels[0].slice(0,10) === labels.at(-1).slice(0,10)
+                ? label.slice(11) : [label.slice(5,10), label.slice(11)];
+            },
           }},
           y: {beginAtZero: true, title: {display: true, text: config.y}, grid: {color: css("--chart-grid")}},
         },
@@ -690,7 +758,10 @@ function renderMetrics() {
   const research = isResearch();
   const fields = research ? researchMetrics : demoMetrics;
   const rows = research ? [state.metrics] : state.metrics.rows;
-  const selected = research ? state.metrics : rows.find((item) => item.model_id === $("model").value);
+  const selected = research ? (baselineSelected() ? state.comparison.metrics : state.metrics)
+    : rows.find((item) => item.model_id === $("model").value);
+  $("research-comparison").hidden = !state.comparison;
+  if (state.comparison) renderComparison();
   const format = (value, percent) => (research ? four : number).format(value) + (percent ? "%" : "");
   const cards = fields.map(([key, label, description, percent]) => {
     const article = document.createElement("article");
@@ -715,7 +786,8 @@ function renderMetrics() {
   $("metric-chart-panel").hidden = research;
   $("metric-rows").closest(".bento").classList.toggle("research", research);
   if (research) {
-    const cell = state.cells.find((c) => String(c.id) === state.cellId);
+    const scores = baselineSelected() ? state.comparison.cells : state.cells;
+    const cell = scores.find((c) => String(c.id) === state.cellId);
     $("metric-caption").textContent = "Selected cell · full evaluation period";
     $("metric-headings").replaceChildren(...row(["Cell ID", "Valid pairs", "MAPE", "MAE"], "th").children);
     $("metric-rows").replaceChildren(row([cell.id, number.format(cell.valid_count), format(cell.mape_percent, true), format(cell.mae)]));
@@ -739,6 +811,21 @@ function renderMetrics() {
       plugins: {legend: {position: "bottom"}}, scales: {y: {beginAtZero: true, title: {display: true, text: "Error (" + state.manifest.dataset.unit + ")"}}}},
   });
 }
+function renderComparison() {
+  const {metrics, seed_mean: mean, seeds, paper} = state.comparison;
+  const scoreRow = (name, s) => row([name, four.format(s.micro_mape_percent) + "%", four.format(s.micro_mae)]);
+  $("comparison-rows").replaceChildren(
+    scoreRow("Final hybrid", state.metrics), scoreRow("GECOS · ensemble forecast", metrics),
+    scoreRow("GECOS · mean of three run scores", mean));
+  $("seed-rows").replaceChildren(...seeds.map(s => scoreRow("Seed " + s.seed, s)));
+  const gain = mean.micro_mape_percent - state.metrics.micro_mape_percent;
+  $("comparison-gain").textContent = "Micro MAPE falls from " + four.format(mean.micro_mape_percent)
+    + "% for the average GECOS run to " + four.format(state.metrics.micro_mape_percent)
+    + "% for the final hybrid, a difference of " + four.format(gain) + " percentage points.";
+  $("paper-result").replaceChildren(link("Published GECOS · Table IV", paper.url),
+    " reports MAPE " + four.format(paper.mape_percent) + "% and MAE " + four.format(paper.mae)
+    + " for 900 cells with UPC.");
+}
 function link(text, href) {
   const a = document.createElement("a");
   a.textContent = text;
@@ -753,7 +840,7 @@ function renderRecord() {
     $("dataset-description").textContent = "The evaluation uses the published Milan mobile activity dataset. The details below show the evaluation period, which observations were included, and how the results should be interpreted.";
     const from = state.localTimes[0], to = state.localTimes.at(-1);
     entries = [
-      ["Experiment", "Research record " + manifest.record], ["Protocol", manifest.protocol_id],
+      ["Model", selectedModel()], ["Experiment", "Research record " + (baselineSelected() ? state.comparison.record : manifest.record)], ["Protocol", manifest.protocol_id],
       ["Evaluation window", from + " – " + to + " Milan"],
       ["Unit", manifest.unit], ["Evaluation", "Every evaluated target is within the validation window, so this is not an independent test (independent_test=false)."],
       ["Missing forecasts", "The eight preceding observations and the target must be available for evaluation. Observed activity is shown wherever recorded."],
@@ -780,6 +867,18 @@ function renderRecord() {
 
 $("run").addEventListener("change", loadRun);
 $("model").addEventListener("change", () => {
+  if (state.comparison && !$("results").hidden && $("results").getAttribute("aria-busy") === "false"
+      && state.cellId === $("cell").value) {
+    if (state.displayedModel === $("model").value) return;
+    // Both complete traces are already loaded for this cell. Keep the visible time window.
+    for (const point of state.points) [point.predicted, point.other] = [point.other, point.predicted];
+    state.displayedModel = $("model").value;
+    renderMetrics();
+    renderRecord();
+    renderWindow(true);
+    state.grid?.selectModel(baselineSelected());
+    return;
+  }
   if (!isResearch()) chooseDemoCells();
   selectCell($("cell").value);
 });

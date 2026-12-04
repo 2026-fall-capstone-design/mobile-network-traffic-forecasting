@@ -96,6 +96,14 @@
     <circle class="apa-mark" cx="102" cy="62" r="3.6"/>
     <circle class="apa-target apa-seasonal-match" cx="228" cy="62" r="3.6"/>`);
 
+  const baseline = scene("baseline", `
+    <text class="apa-flow-label" x="35" y="37">UPC GROUPS</text>
+    <path class="apa-ink" d="M44 64h42l23 21h29M44 106h42l23-21"/>
+    <circle class="apa-mark" cx="44" cy="64" r="6"/><circle class="apa-mark" cx="44" cy="106" r="6"/>
+    <path class="apa-echo" d="M140 85h15l16-20h30M140 85h61M140 85h15l16 20h30"/>
+    <path class="apa-ink" d="M201 65l30 20-30 20m0-20h30"/>
+    <text class="apa-flow-label" x="151" y="133">3 RUNS · MEAN</text>`);
+
   const records = Object.freeze({
     run: Object.freeze({
       "gecos-r30-1426": Object.freeze({
@@ -114,6 +122,11 @@
         eyebrow: "Research model",
         description: "TabICLv2 uses past observed-to-forecast ratios to correct the mean of four RCTL forecasts in two ways. The final model blends both corrections with a separate weighted average of the four forecasts, then subtracts a fixed amount.",
         svg: hybrid,
+      }),
+      "gecos-rctl-baseline-ensemble": Object.freeze({
+        eyebrow: "Research baseline",
+        description: "UPC assigns cells to two groups. Each group has its own RCTL forecaster. The displayed forecast averages three runs with different training seeds.",
+        svg: baseline,
       }),
       "last-value": Object.freeze({
         eyebrow: "Synthetic baseline",

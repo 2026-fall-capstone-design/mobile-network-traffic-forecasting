@@ -1,4 +1,5 @@
 import math
+import struct
 from pathlib import Path
 
 import pytest
@@ -56,3 +57,10 @@ def test_published_reference_points_and_run_catalog():
     index = times.index(1385632200000)  # 2013-11-28 09:50 UTC
     assert reference["actual"][index] == 10.728587732610103
     assert reference["predicted"][index] == 23.61036893886675
+    comparison = directory / runs[catalog["default_run"]]["comparison_path"]
+    baseline = read_json(comparison)
+    prediction = (comparison.parent / "series/5341.bin").read_bytes()
+    assert struct.unpack_from("<d", prediction, index * 8)[0] == 24.506834323533838
+    assert baseline["seed_mean"]["micro_mape_percent"] == pytest.approx(11.054419069539044)
+    assert baseline["metrics"]["micro_mape_percent"] == pytest.approx(11.019582257050924)
+    assert baseline["paper"]["mape_percent"] == 10.0

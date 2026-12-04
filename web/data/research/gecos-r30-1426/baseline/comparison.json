@@ -1,0 +1,45 @@
+{
+  "run_id": "gecos-r30-1426",
+  "record": 1009,
+  "model_id": "gecos-rctl-baseline-ensemble",
+  "model_name": "GECOS baseline \u00b7 3-seed ensemble",
+  "source_sha256": "b102291698f307fc87a34d06e34af06c69ab48ff9ae20f1ac34805b1d37b32b5",
+  "grid_values_sha256": "428b6d506ad1f98b7c7b2d3aa51af71a646bb9837adbcf3444d6830adeefeaee",
+  "series_template": "series/{cell_id}.bin",
+  "grid_template": "grid/{block}.bin",
+  "metrics": {
+    "cell_count": 900,
+    "valid_count": 1283738,
+    "micro_mape_percent": 11.019582257050924,
+    "micro_mae": 29.640053566627646,
+    "macro_mae": 29.633569892575736,
+    "macro_mape_percent": 11.024397290135042
+  },
+  "seed_mean": {
+    "micro_mae": 29.72729866720287,
+    "micro_mape_percent": 11.054419069539044
+  },
+  "seeds": [
+    {
+      "seed": 53,
+      "micro_mape_percent": 11.703856795257167,
+      "micro_mae": 29.775144373861107
+    },
+    {
+      "seed": 54,
+      "micro_mape_percent": 10.958370094509055,
+      "micro_mae": 29.661480700436986
+    },
+    {
+      "seed": 55,
+      "micro_mape_percent": 10.501030318850908,
+      "micro_mae": 29.74527092731052
+    }
+  ],
+  "paper": {
+    "url": "https://eprints.gla.ac.uk/362429/1/362429.pdf#page=11",
+    "mape_percent": 10.0,
+    "mae": 29.85
+  },
+  "cells_path": "cells.json"
+}

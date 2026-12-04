@@ -56,6 +56,15 @@ uv run --locked python -m traffic_forecasting check-data --site web
 
 밀라노 관측은 Telecom Italia가 Harvard Dataverse에 공개한 2013년 통신 활동량입니다. 게시된 평가 데이터베이스에는 원본의 ODbL 1.0을 적용합니다. [Telecom Italia 자료](https://doi.org/10.7910/DVN/EGZHFV) · [from BigDataChallenge contest](https://theodi.fbk.eu/openbigdata/) · [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/)
 
+## 연구기록 1009의 GECOS 기준선 추가
+
+기록 1426의 웹 데이터가 준비된 뒤 복원한 기록 1009의 `source_snapshot` 폴더를 지정합니다. 내보내기 명령은 시드 53·54·55의 예측 파일, 시점별 평균 예측 파일, 집계 기록을 검사합니다. 각 파일의 셀·시각·유효 여부를 공개 데이터와 대조한 뒤 `baseline/`에 예측과 평가지표를 생성합니다.
+
+```bash
+uv run --locked --group archive python scripts/export_research_1009.py "/path/to/1009/source_snapshot"
+uv run --locked python -m traffic_forecasting check-data --site web
+```
+
 ## 합성 데모
 
 아래는 현재 실행 가능한 [1시간 합성 데모](../docs/demo-protocol.md)의 안내입니다.

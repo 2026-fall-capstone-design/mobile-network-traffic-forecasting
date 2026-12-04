@@ -22,6 +22,18 @@
 - micro는 유효한 셀·시점 쌍을 같은 비중으로, macro는 각 셀에서 구한 평균을 셀당 같은 비중으로 집계합니다. 검증과 평가 타깃이 겹치므로 `independent_test=false`입니다.
 - `check-data --site web`은 배포 파일만으로 검산합니다. 원본 NPZ로 다시 내보내는 명령은 [데이터 준비](../data/README.md#연구기록-1426-웹-파일-생성)에 있습니다.
 
+## 연구기록 1009와 모델 비교
+
+같은 밀라노 실험의 `comparison_path`는 `catalog.json`을 기준으로 [비교 명세](../web/data/research/gecos-r30-1426/baseline/comparison.json)를 가리킵니다. 명세에는 모델 ID, 기록 번호, 전체·셀별 지표, 시드별 점수와 출처가 들어 있습니다. 실제값, 시각, 셀 순서, 유효 마스크는 기록 1426과 공유합니다.
+
+| 비교 명세 기준 경로 | 내용 |
+| --- | --- |
+| `cells.json` | 공통 셀 ID 순서의 앙상블 MAE·MAPE와 유효 표본 수 |
+| `series/{cell_id}.bin` | 셀 한 곳의 1,427개 예측을 시간 순으로 저장한 little-endian float64 배열 |
+| `grid/{block}.bin` | 같은 예측을 6개 시각씩 시간·셀 순서로 저장한 float64 배열. 마지막 블록은 5개 시각 |
+
+시드별 micro MAPE의 평균은 **11.0544%**입니다. 지도와 차트에는 각 셀·시각에서 세 시드의 예측을 평균한 값을 사용하며, 이 예측선의 micro MAPE는 **11.0196%**입니다. 무효 시각의 예측은 두 레이아웃 모두 NaN으로 저장합니다. 데이터 검사는 시계열·지도 바이트 일치, 원래 예측 배열의 SHA-256, 셀별·전체 지표를 확인합니다. 원 논문의 900셀 수치는 별도로 출처를 표시합니다. [GECOS 논문 Table IV](https://eprints.gla.ac.uk/362429/1/362429.pdf#page=11)
+
 ## 합성 데모 v1
 
 다음 규약은 [1시간 합성 데모](demo-protocol.md)의 `schema_version: "1.0"`에 적용합니다.
