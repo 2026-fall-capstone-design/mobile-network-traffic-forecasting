@@ -25,8 +25,8 @@
     return Number.isFinite(value) ? number.format(value) : "—";
   }
 
-  function mount(root, {manifest, cells, times, baseUrl, cellId, timeIndex, comparison, comparisonRoot,
-                        useBaseline = false, onSelectCell, onSelectTime}) {
+  function mount(root, {manifest, cells, times, baseUrl, cellId, timeIndex, comparisons = [],
+                        modelId = manifest.model_id, onSelectCell, onSelectTime}) {
     const formatter = new Intl.DateTimeFormat("en-GB", {
       timeZone: manifest.timezone, year: "numeric", month: "2-digit", day: "2-digit",
       hour: "2-digit", minute: "2-digit", hourCycle: "h23"
@@ -119,9 +119,9 @@
     stamp.min = timeKeys[0];
     stamp.max = timeKeys.at(-1);
 
-    function selectModel(baseline) {
-      useBaseline = baseline;
-      const label = baseline ? comparison.model_name : manifest.model_name;
+    function selectModel(id) {
+      modelId = id;
+      const label = comparisons.find(model => model.model_id === id)?.model_name ?? manifest.model_name;
       el("title-b").textContent = "Predicted activity · " + label;
       el("title-a").textContent = errorMode ? "Prediction error · " + label : "Actual activity";
       float.hidden = true;
@@ -130,8 +130,9 @@
     function values(i) {
       if (!frame || frame.block !== Math.floor(tick / manifest.grid_block_steps)) return [NaN, NaN];
       const offset = ((tick % manifest.grid_block_steps) * cells.length + i) * 16;
-      const {paired, baseline} = frame.data;
-      return [paired.getFloat64(offset, true), useBaseline ? baseline.getFloat64(offset / 2, true)
+      const {paired, forecasts} = frame.data;
+      const selected = forecasts.get(modelId);
+      return [paired.getFloat64(offset, true), selected ? selected.getFloat64(offset / 2, true)
         : paired.getFloat64(offset + 8, true)];
     }
     function render() {
@@ -180,7 +181,7 @@
       el("errors").setAttribute("aria-pressed", String(error));
       el("figure-b").hidden = error;
       surface.classList.toggle("single", error);
-      selectModel(useBaseline);
+      selectModel(modelId);
       grad.classList.toggle("signed", error);
       el("scale-low").textContent = error ? `≤ ${shown(-errRange)}` : shown(actMin);
       el("scale-high").textContent = `≥ ${shown(error ? errRange : actRange)}`;
@@ -214,11 +215,12 @@
         return new DataView(bytes);
       }
       const request = (async () => {
-        const [paired, baseline] = await Promise.all([
+        const [paired, ...buffers] = await Promise.all([
           download(manifest.grid_template, baseUrl, 2),
-          comparison ? download(comparison.grid_template, comparisonRoot, 1) : null,
+          ...comparisons.map(model => download(model.grid_template, model.root, 1)),
         ]);
-        const data = {paired, baseline};
+        const forecasts = new Map(comparisons.map((model, i) => [model.model_id, buffers[i]]));
+        const data = {paired, forecasts};
         if (cache.size >= 3) cache.delete(cache.keys().next().value);
         cache.set(block, data);
         return data;

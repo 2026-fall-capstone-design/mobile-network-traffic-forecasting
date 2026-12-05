@@ -68,11 +68,21 @@ def validate_catalog(directory: Path, schemas: Path):
         if run["kind"] == "research":
             verify(read_json(path)["run_id"] == run["id"], "Research catalog ID mismatch.")
             comparison = run.get("comparison_path")
+            extra = [safe_file(directory, p) for p in run.get("additional_comparison_paths", [])]
+            verify(not extra or comparison, "Additional comparisons require the baseline.")
+            model_ids = [read_json(p)["model_id"] for p in extra]
+            verify(
+                model_ids in ([], ["standalone-tabiclv2-ensemble"]),
+                "Unexpected additional models.",
+            )
             validate_research(
-                path, schemas, safe_file(directory, comparison) if comparison else None
+                path, schemas, safe_file(directory, comparison) if comparison else None, extra
             )
         else:
-            verify("comparison_path" not in run, "Only research runs support paired comparisons.")
+            verify(
+                "comparison_path" not in run and "additional_comparison_paths" not in run,
+                "Only research runs support paired comparisons.",
+            )
             # The regular demo validator independently checks this manifest and its contents.
             verify(path == directory / "manifest.json", "Unexpected demo manifest.")
             verify(
@@ -125,7 +135,9 @@ def score_cell(record, actual, predicted, valid):
     return ae, ape, len(errors), len(ratios)
 
 
-def validate_research(path: Path, schemas: Path, comparison_path: Path | None = None):
+def validate_research(
+    path: Path, schemas: Path, comparison_path: Path | None = None, additional_paths=()
+):
     manifest = read_json(path)
     validate_schema(manifest, schemas, "research-manifest")
     root = path.parent
@@ -207,19 +219,39 @@ def validate_research(path: Path, schemas: Path, comparison_path: Path | None = 
     for level in ("micro", "macro"):
         same_number(metrics[f"{level}_mape_ratio"], metrics[f"{level}_mape_percent"] / 100, level)
 
-    if comparison_path:
+    if comparison_path or additional_paths:
         if sys.byteorder != "little":
             pairs.byteswap()
-        validate_baseline(comparison_path, manifest, cells, pairs, steps)
+        if comparison_path:
+            validate_baseline(comparison_path, manifest, cells, pairs, steps)
+        for extra in additional_paths:
+            validate_baseline(extra, manifest, cells, pairs, steps, standalone=True)
 
 
-def validate_baseline(path, manifest, cells, pairs, steps):
-    """Recompute the second forecast against the first run's observed values and mask."""
+def validate_baseline(path, manifest, cells, pairs, steps, *, standalone=False):
+    """Recompute a comparison forecast against the shared observations and mask."""
     model = read_json(path)
-    verify(model["run_id"] == manifest["run_id"] and model["record"] == 1009, "Wrong baseline run.")
-    verify(model["model_id"] == "gecos-rctl-baseline-ensemble", "Wrong baseline model.")
-    verify(model["source_sha256"] == BASELINE_SOURCE_SHA256, "Unexpected source archive.")
-    verify(model["paper"] == PAPER_TABLE_IV, "Unexpected published 900-cell reference.")
+    verify(model["run_id"] == manifest["run_id"], "Wrong comparison run.")
+    if standalone:
+        verify(model["model_id"] == "standalone-tabiclv2-ensemble", "Wrong standalone model.")
+        verify("record" not in model and "paper" not in model, "Incorrect standalone provenance.")
+        verify(
+            model["config_id"] == "tabicl-cell-ctx2864+relnorm+time+act1+nbr1"
+            and model["ensemble_method"] == "arithmetic_mean",
+            "Unexpected standalone configuration.",
+        )
+        for digest in [model["source_sha256"], *(s["source_sha256"] for s in model["seeds"])]:
+            verify(
+                isinstance(digest, str)
+                and len(digest) == 64
+                and all(c in "0123456789abcdef" for c in digest),
+                "Invalid standalone source fingerprint.",
+            )
+    else:
+        verify(model["record"] == 1009, "Wrong baseline record.")
+        verify(model["model_id"] == "gecos-rctl-baseline-ensemble", "Wrong baseline model.")
+        verify(model["source_sha256"] == BASELINE_SOURCE_SHA256, "Unexpected source archive.")
+        verify(model["paper"] == PAPER_TABLE_IV, "Unexpected published 900-cell reference.")
     verify(model["series_template"] == "series/{cell_id}.bin", "Unexpected baseline series path.")
     verify(model["grid_template"] == "grid/{block}.bin", "Unexpected baseline grid path.")
     baseline_cells = read_json(safe_file(path.parent, model["cells_path"]))
@@ -244,8 +276,9 @@ def validate_baseline(path, manifest, cells, pairs, steps):
         grid.byteswap()
     data = memoryview(grid).cast("B")
     verify(
-        hashlib.sha256(data).hexdigest() == model["grid_values_sha256"] == BASELINE_GRID_SHA256,
-        "Baseline forecasts differ from record 1009.",
+        hashlib.sha256(data).hexdigest() == model["grid_values_sha256"]
+        and (standalone or model["grid_values_sha256"] == BASELINE_GRID_SHA256),
+        "Comparison forecast fingerprint mismatch.",
     )
     stride = manifest["grid_block_steps"]
     for start in range(0, steps, stride):
@@ -269,7 +302,13 @@ def validate_baseline(path, manifest, cells, pairs, steps):
     verify([s["seed"] for s in seeds] == list(SEED_RESULTS), "Expected seeds 53, 54 and 55.")
     for pos, metric in enumerate(("micro_mape_percent", "micro_mae")):
         for s in seeds:
-            same_number(s[metric], SEED_RESULTS[s["seed"]][pos], f"Seed {s['seed']} {metric}")
+            if standalone:
+                verify(
+                    type(s[metric]) in (int, float) and math.isfinite(s[metric]) and s[metric] >= 0,
+                    "Invalid standalone seed metric.",
+                )
+            else:
+                same_number(s[metric], SEED_RESULTS[s["seed"]][pos], f"Seed {s['seed']} {metric}")
         same_number(
             model["seed_mean"][metric], math.fsum(s[metric] for s in seeds) / len(seeds), metric
         )
