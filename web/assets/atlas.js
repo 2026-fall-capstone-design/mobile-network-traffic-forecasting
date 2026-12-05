@@ -18,7 +18,7 @@
   const smooth = t => t*t*(3-2*t);
   const clamp = (x,l=0,h=1) => Math.min(h,Math.max(l,x));
   const n = 30;
-  const cycle = 10200;
+  const cycle = 6800; // Preserve the same choreography at 1.5× speed.
   const ease = (a,b,t) => smooth(clamp((t-a)/(b-a)));
   const entrance = new Set();
   function enter() {

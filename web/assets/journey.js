@@ -72,8 +72,8 @@
   connect();
 })();
 
-/* Chapter-edge settling is a bounded desktop assist after native wheel idle.
-   No scroll input is captured or reinterpreted. Touch and keyboard stay native. */
+/* Loose chapter landings for deliberate desktop wheel gestures. Native input
+   retains priority: a new gesture immediately cancels the landing. */
 (() => {
   "use strict";
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
@@ -82,17 +82,27 @@
   const chapters = [
     "#method","#about","#filters","#forecast-section","#research-grid","#metrics-section","#record-section","#faq"
   ].map(selector => document.querySelector(selector)).filter(Boolean);
+  for (const chapter of chapters) {
+    const seam=document.createElement("span");
+    seam.className="chapter-seam";
+    seam.setAttribute("aria-hidden","true");
+    chapter.classList.add("journey-chapter");
+    chapter.prepend(seam);
+  }
   const protectedArea = [
     "input","select","textarea","button","summary","canvas","[contenteditable]",
     "[role=slider]","[role=listbox]",".table-scroll",".analysis-settings",".picker-panel",
     ".player",".forecast-replay",".data-details"
   ].join(",");
   const passive = {passive:true};
-  const idleTime = 125;
+  const idleTime = 95;
   const staleTime = 800;
   let gesture = null;
   let assist = null;
   let timer = 0;
+  let reportedY = scrollY;
+  let precedingY = reportedY;
+  let reportedAt = -Infinity;
 
   function clearGesture() {
     gesture = null;
@@ -102,10 +112,8 @@
 
   function clearAssist() {
     if (!assist) return;
-    const isInFlight = Math.abs(scrollY-assist.target) > 1 && performance.now() < assist.expires;
+    cancelAnimationFrame(assist.frame);
     assist = null;
-    // Stop only the assist we started; do not cancel native user scrolling.
-    if (isInFlight) scrollTo({top:scrollY,behavior:"instant"});
   }
 
   function reset() {
@@ -128,27 +136,43 @@
     if (!wide.matches || reduced.matches || document.hidden ||
         now-intent.lastWheel > staleTime ||
         intent.direction*(scrollY-intent.start) < 7 ||
-        document.activeElement?.closest(protectedArea) ||
         document.querySelector(".picker-panel[data-open]")) return;
 
-    const edge = (nav?.getBoundingClientRect().bottom || 0) + 9;
-    const limit = Math.min(85,Math.max(64,Math.round(innerHeight*.1)));
+    const edge = (nav?.getBoundingClientRect().bottom || 0) + 4;
+    const limit = Math.min(208, Math.max(105, Math.round(innerHeight * .235)));
     const maxTop = document.scrollingElement.scrollHeight-innerHeight;
-    let target = null, distance = limit+1;
+    let target = null, best = Infinity;
+    const fast = intent.lastDelta > 175;
+    if (fast) return;
     for (const chapter of chapters) {
       if (!chapter.getClientRects().length) continue;
       const difference = chapter.getBoundingClientRect().top-edge;
       const forward = difference*intent.direction;
-      // Never pull back to an edge that the current gesture has already passed.
-      if (forward < 8 || forward > limit || forward >= distance) continue;
+      // Generous approach, but almost no pullback after crossing a heading.
+      if (forward < -24 || forward > limit || Math.abs(difference) < 4) continue;
+      const score=Math.abs(difference)+(forward<0 ? 18 : 0);
+      if (score>=best) continue;
       const ideal = scrollY+difference;
       if (ideal < 0 || ideal > maxTop) continue;
       target = ideal;
-      distance = forward;
+      best = score;
     }
     if (target === null) return;
-    assist = {target,expires:now+550};
-    scrollTo({top:target,behavior:"smooth"});
+    const start=scrollY;
+    const duration=Math.min(525,300+Math.abs(target-start)*1.05);
+    const landing={frame:0};
+    assist=landing;
+    function advance(t) {
+      if (assist!==landing) return;
+      if (document.querySelector(".picker-panel[data-open]")) {clearAssist();return;}
+      const progress=Math.min(1,(t-now)/duration);
+      // Quick initial handoff to a long, soft brake at the chapter edge.
+      const ease=1-(1-progress)**3.5;
+      scrollTo({top:start+(target-start)*ease,behavior:"instant"});
+      if (progress<1) landing.frame=requestAnimationFrame(advance);
+      else assist=null;
+    }
+    landing.frame=requestAnimationFrame(advance);
   }
 
   document.addEventListener("wheel",event => {
@@ -162,11 +186,16 @@
       return;
     }
     const direction = Math.sign(event.deltaY);
+    const magnitude=Math.abs(event.deltaY)*(event.deltaMode===1 ? 16 : event.deltaMode===2 ? innerHeight : 1);
     const now = performance.now();
     if (!gesture || direction !== gesture.direction || now-gesture.lastWheel > staleTime) {
-      gesture = {direction,start:scrollY,lastScroll:now,lastWheel:now};
+      // A passive wheel callback can arrive after the compositor has already
+      // moved the viewport. Compare with the last reported document position.
+      const start=scrollY!==reportedY ? reportedY : now-reportedAt<32 ? precedingY : reportedY;
+      gesture = {direction,start,lastScroll:now,lastWheel:now,lastDelta:magnitude};
     } else {
       gesture.lastWheel = now;
+      gesture.lastDelta = magnitude;
     }
     arm();
   },passive);
@@ -174,14 +203,14 @@
   // Covers momentum and browsers without scrollend. Each real scroll frame
   // extends the idle wait so trackpad inertia cannot compete with the assist.
   document.addEventListener("scroll",event => {
-    if (event.target !== document || !gesture) return;
-    gesture.lastScroll = performance.now();
-    arm();
-  },passive);
-
-  document.addEventListener("scrollend",event => {
     if (event.target !== document) return;
-    if (assist && Math.abs(scrollY-assist.target) <= 1) assist = null;
+    precedingY=reportedY;
+    reportedY=scrollY;
+    reportedAt=performance.now();
+    if (gesture) {
+      gesture.lastScroll=reportedAt;
+      arm();
+    }
   },passive);
 
   document.addEventListener("pointerdown",reset,{capture:true,passive:true});

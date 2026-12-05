@@ -15,6 +15,7 @@
   }
 
   function enhance(select, kind) {
+    const compact = kind === "period";
     const oldLabel = select.closest("label");
     if (!oldLabel) return;
     const name = oldLabel.querySelector("span")?.textContent.trim() || (kind === "run" ? "Experiment" : "Forecasting Model");
@@ -36,6 +37,7 @@
     trigger.setAttribute("aria-labelledby",label.id+" "+value.id);
 
     const panel = make("div","picker-panel");
+    panel.classList.toggle("picker-compact",compact);
     panel.hidden = true;
     panel.inert = true;
 
@@ -48,13 +50,14 @@
     preview.append(illustration,eyebrow,artTitle,description);
 
     const choices = make("div","picker-choices");
-    const choiceLabel = make("p","picker-choices-label",kind==="run"?"Available experiments":"Available models");
+    const choiceLabel = make("p","picker-choices-label",compact ? "Available time ranges" : kind==="run"?"Available experiments":"Available models");
     const optionList = make("div","picker-option-list");
     optionList.id = kind+"-picker-options";
     optionList.setAttribute("role","listbox");
     optionList.setAttribute("aria-labelledby",label.id);
     choices.append(choiceLabel,optionList);
-    panel.append(preview,choices);
+    if (!compact) panel.append(preview);
+    panel.append(choices);
     oldLabel.replaceWith(field);
     field.append(label,select,trigger,panel);
     select.hidden = true;
@@ -75,6 +78,7 @@
       const stamp = kind+":"+option.value;
       if (shown === stamp) return;
       shown = stamp;
+      if (compact) return;
       const art = window.AnalysisPickerArt?.get(kind,option.value);
       illustration.innerHTML = art?.svg || ""; // authored local SVG, never option or response HTML
       illustration.toggleAttribute("data-empty",!art?.svg);
@@ -259,10 +263,173 @@
     sync();
   }
 
-  for (const kind of ["run","model"]) {
+  for (const kind of ["run","model","period"]) {
     const select = document.getElementById(kind);
     if (select instanceof HTMLSelectElement) enhance(select,kind);
   }
+  // Keep the actual text input and its data/validation events. Replace only the
+  // browser-native suggestion popup so it can share the other pickers’ motion.
+  function enhanceCell(input, options) {
+    const label = input.closest("label");
+    if (!label || !options) return;
+    const field = make("div","analysis-field analysis-picker-field cell-picker-field");
+    label.classList.remove("analysis-field");
+    label.classList.add("cell-picker-label");
+    const name=label.querySelector("span");
+    name.id="cell-picker-label";
+    const panel=make("div","picker-panel picker-compact");
+    const choices=make("div","picker-choices");
+    const list=make("div","picker-option-list");
+    list.id="cell-picker-options";
+    list.setAttribute("role","listbox");
+    list.setAttribute("aria-labelledby",name.id);
+    const empty=make("p","picker-choices-label cell-picker-empty","No matching cell IDs");
+    choices.append(make("p","picker-choices-label","Available cell IDs"),list,empty);
+    panel.append(choices);
+    panel.hidden=true;
+    panel.inert=true;
+    label.replaceWith(field);
+    field.append(label,panel);
+    input.removeAttribute("list");
+    input.setAttribute("role","combobox");
+    input.setAttribute("aria-autocomplete","list");
+    input.setAttribute("aria-controls",list.id);
+    input.setAttribute("aria-expanded","false");
+    let open=false, filtering=false, focused=-1, rows=[], showTimer, exitTimer, hideTimer, frame;
+    let suppressOpen=false;
+    const controller={field,close,layout};
+
+    function layout() {
+      if (!open) return;
+      const box=input.getBoundingClientRect();
+      const edge=document.querySelector(".topbar")?.getBoundingClientRect().bottom || 0;
+      panel.toggleAttribute("data-above",box.bottom+panel.offsetHeight+12>innerHeight &&
+        box.top-edge>innerHeight-box.bottom && getComputedStyle(panel).position==="absolute");
+    }
+
+    function highlight(index) {
+      if (!rows.length) return;
+      focused=Math.max(0,Math.min(index,rows.length-1));
+      input.setAttribute("aria-activedescendant",rows[focused].id);
+      for (let i=0;i<rows.length;i++) rows[i].toggleAttribute("data-preview", i===focused);
+      const option=rows[focused];
+      const top=option.offsetTop;
+      if (top<list.scrollTop) list.scrollTop=top;
+      else if (top+option.offsetHeight>list.scrollTop+list.clientHeight)
+        list.scrollTop=top+option.offsetHeight-list.clientHeight;
+    }
+
+    function populate() {
+      const query=filtering ? input.value.trim() : "";
+      const nodes=document.createDocumentFragment();
+      rows=Array.from(options.options).filter(option=>option.value.startsWith(query)).map(option=>{
+        const row=make("div","picker-option");
+        row.id="cell-picker-option-"+option.value;
+        row.dataset.value=option.value;
+        row.setAttribute("role","option");
+        row.setAttribute("aria-selected",String(option.value===input.value));
+        const mark=make("span","picker-option-mark","✓");
+        mark.setAttribute("aria-hidden","true");
+        row.append(make("span","picker-option-name",option.label),mark);
+        nodes.append(row);
+        return row;
+      });
+      list.replaceChildren(nodes);
+      empty.hidden=Boolean(rows.length);
+      input.removeAttribute("aria-activedescendant");
+      focused=-1;
+    }
+
+    function reveal() {
+      clearTimeout(showTimer); clearTimeout(exitTimer);
+      if (input.disabled || suppressOpen || open) return;
+      if (active && active!==controller) active.close();
+      active=controller;
+      clearTimeout(hideTimer); cancelAnimationFrame(frame);
+      open=true; filtering=false;
+      populate();
+      panel.hidden=false; panel.inert=false;
+      list.scrollTop=0;
+      input.setAttribute("aria-expanded","true");
+      field.setAttribute("data-picker-open","");
+      layout();
+      if (reduced.matches) panel.setAttribute("data-open","");
+      else {
+        panel.getBoundingClientRect();
+        frame=requestAnimationFrame(()=>panel.toggleAttribute("data-open",open));
+      }
+    }
+
+    function close() {
+      clearTimeout(showTimer); clearTimeout(exitTimer);
+      if (!open) return;
+      open=false; filtering=false;
+      if (active===controller) active=null;
+      input.setAttribute("aria-expanded","false");
+      input.removeAttribute("aria-activedescendant");
+      field.removeAttribute("data-picker-open");
+      panel.inert=true;
+      cancelAnimationFrame(frame);
+      panel.removeAttribute("data-open");
+      if (reduced.matches) panel.hidden=true;
+      else hideTimer=setTimeout(()=>{if(!open) panel.hidden=true;},190);
+    }
+
+    function choose(row) {
+      if (!open || !row) return;
+      if (input.value!==row.dataset.value) {
+        input.value=row.dataset.value;
+        input.dispatchEvent(new Event("input",{bubbles:true}));
+        input.dispatchEvent(new Event("change",{bubbles:true}));
+      }
+      close();
+      suppressOpen=true;
+      input.focus({preventScroll:true});
+      suppressOpen=false;
+    }
+
+    field.addEventListener("pointerenter",()=>clearTimeout(exitTimer));
+    field.addEventListener("pointerleave",event=>{
+      if (!desktop.matches || event.pointerType!=="mouse") return;
+      clearTimeout(showTimer);
+      if (document.activeElement!==input) exitTimer=setTimeout(close,190);
+    });
+    input.addEventListener("pointerenter",event=>{
+      if (desktop.matches && event.pointerType==="mouse" && !open) showTimer=setTimeout(reveal,110);
+    });
+    input.addEventListener("focus",reveal);
+    input.addEventListener("click",reveal);
+    input.addEventListener("input",()=>{
+      if (document.activeElement!==input) return;
+      reveal();
+      filtering=true;
+      populate();
+      layout();
+    });
+    input.addEventListener("keydown",event=>{
+      if (event.key==="Escape" && open) {event.preventDefault(); close();}
+      if (event.key==="ArrowDown" || event.key==="ArrowUp") {
+        event.preventDefault();
+        reveal();
+        highlight(focused<0 ? (event.key==="ArrowUp" ? rows.length-1 : 0) :
+          focused+(event.key==="ArrowUp" ? -1 : 1));
+      }
+      if (event.key==="Enter" && open && focused>=0) {
+        event.preventDefault();
+        choose(rows[focused]);
+      }
+    });
+    list.addEventListener("mousedown",event=>{if(event.button===0) event.preventDefault();});
+    list.addEventListener("click",event=>choose(event.target.closest("[role=option]")));
+    new MutationObserver(()=>{
+      if (input.disabled) close();
+      else if (open) {populate(); layout();}
+    }).observe(options,{childList:true});
+    new MutationObserver(()=>{if(input.disabled) close();}).observe(input,{attributes:true,attributeFilter:["disabled"]});
+  }
+
+  const cell=document.getElementById("cell");
+  if (cell instanceof HTMLInputElement) enhanceCell(cell,document.getElementById("cell-options"));
   document.addEventListener("pointerdown",event=>{
     if (active && !active.field.contains(event.target)) active.close();
   },true);
