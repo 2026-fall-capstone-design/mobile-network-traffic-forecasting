@@ -26,7 +26,7 @@ const replayTiming = {
 };
 const state = {
   catalog: null, entry: null, manifest: null, root: dataRoot, metrics: null,
-  comparison: null, comparisonRoot: null, displayedModel: "",
+  comparison: null, comparisons: [], displayedModel: "",
   times: [], localTimes: [], cells: [], points: [], cellId: "", demoRun: null,
   index: 0, start: 0, end: 0, page: 0, epoch: 0, controller: null,
   charts: [], metricChart: null, grid: null, timer: 0, retry: null, demoObserver: null,
@@ -40,11 +40,24 @@ function dateFormatter(zone) {
 }
 function isResearch() { return state.entry?.kind === "research"; }
 function selectedModel() {
-  return isResearch() ? (baselineSelected() ? state.comparison.model_name : state.manifest.model_name)
+  return isResearch() ? (selectedComparison()?.model_name ?? state.manifest.model_name)
     : state.demoRun.models.find((model) => model.id === $("model").value).label;
 }
-function baselineSelected() {
-  return isResearch() && state.comparison?.model_id === $("model").value;
+function selectedComparison() {
+  return isResearch() ? state.comparisons.find(c => c.model_id === $("model").value) : null;
+}
+function baselineSelected() { return Boolean(selectedComparison()); }
+function activeComparison() { return selectedComparison() ?? state.comparison; }
+function shortComparison(model) {
+  return model?.model_id === "standalone-tabiclv2-ensemble" ? "Standalone TabICLv2" : "GECOS baseline";
+}
+function selectForecasts() {
+  const model = activeComparison();
+  const alternative = baselineSelected();
+  for (const point of state.points) {
+    point.predicted = alternative ? point.forecasts[model.model_id] : point.hybrid;
+    point.other = alternative ? point.hybrid : point.forecasts[model?.model_id] ?? null;
+  }
 }
 function cellNumber(value) { return Number.isFinite(value) ? detailNumber.format(value) : "—"; }
 function errorOf(point) {
@@ -76,12 +89,12 @@ async function json(path, base = state.root) {
 async function loadComparison(path) {
   const root = new URL("./", safeUrl(path));
   const model = await json(path, dataRoot);
-  return {...model, cells: await json(model.cells_path, root)};
+  return {...model, root, cells: await json(model.cells_path, root)};
 }
-async function baselineSeries(id) {
-  const path = state.comparison.series_template.replace("{cell_id}", id);
-  const bytes = await (await resultFile(path, state.comparisonRoot)).arrayBuffer();
-  if (bytes.byteLength !== state.times.length * 8) throw new Error("Incomplete baseline series.");
+async function comparisonSeries(model, id) {
+  const path = model.series_template.replace("{cell_id}", id);
+  const bytes = await (await resultFile(path, model.root)).arrayBuffer();
+  if (bytes.byteLength !== state.times.length * 8) throw new Error("Incomplete comparison series.");
   return new DataView(bytes);
 }
 function begin(retry, resetRun = false) {
@@ -150,12 +163,13 @@ async function loadRun() {
     state.manifest = manifest;
     state.root = new URL("./", safeUrl(entry.path));
     state.comparison = null;
-    state.comparisonRoot = null;
+    state.comparisons = [];
     if (isResearch()) {
       if (manifest.schema_version !== "2.0" || manifest.run_id !== entry.id) throw new Error("Unexpected research manifest.");
-      const [times, cells, metrics, comparison] = await Promise.all([
+      const paths = [entry.comparison_path, ...(entry.additional_comparison_paths ?? [])].filter(Boolean);
+      const [times, cells, metrics, comparisons] = await Promise.all([
         json(manifest.time_axis_path), json(manifest.cells_path), json(manifest.metrics_path),
-        entry.comparison_path ? loadComparison(entry.comparison_path) : null,
+        Promise.all(paths.map(loadComparison)),
       ]);
       if (epoch !== state.epoch) return;
       state.times = times;
@@ -164,14 +178,14 @@ async function loadRun() {
       state.metrics = metrics;
       state.index = Math.max(0, times.indexOf(REFERENCE_TIME));
       const models = [[manifest.model_id, manifest.model_name]];
-      if (comparison) {
-        if (comparison.run_id !== entry.id || comparison.model_id === manifest.model_id) {
+      for (const comparison of comparisons) {
+        if (comparison.run_id !== entry.id || models.some(([id]) => id === comparison.model_id)) {
           throw new Error("Unexpected research comparison.");
         }
-        state.comparison = comparison;
-        state.comparisonRoot = new URL("./", safeUrl(entry.comparison_path));
         models.push([comparison.model_id, comparison.model_name]);
       }
+      state.comparisons = comparisons;
+      state.comparison = comparisons[0] ?? null;
       options("model", models);
       setCells(cells, cells.find((cell) => cell.id === 5341)?.id ?? cells[0].id);
       options("period", [["144", "24 hours"], ["36", "6 hours"], ["all", "Full evaluation"]]);
@@ -202,8 +216,8 @@ async function loadCell(epoch, desiredIndex) {
   const cell = state.cells.find((item) => String(item.id) === cellId);
   if (!cell) throw new Error("Choose one of the published cell IDs.");
   const path = isResearch() ? state.manifest.series_template.replace("{cell_id}", cellId) : cell.path;
-  const [series, baseline] = await Promise.all([
-    json(path), state.comparison ? baselineSeries(cellId) : null,
+  const [series, comparisons] = await Promise.all([
+    json(path), Promise.all(state.comparisons.map(model => comparisonSeries(model, cellId))),
   ]);
   if (epoch !== state.epoch) return;
   if (String(series.cell_id) !== cellId) throw new Error("The series does not match the selected cell.");
@@ -211,17 +225,18 @@ async function loadCell(epoch, desiredIndex) {
     if (![series.actual, series.predicted, series.valid].every((v) => v?.length === state.times.length)) {
       throw new Error("The cell series does not match the evaluation timeline.");
     }
-    const useBaseline = baselineSelected();
     state.points = state.times.map((timestamp, i) => {
-      const rawBaseline = baseline?.getFloat64(i * 8, true);
-      const baselineValue = Number.isFinite(rawBaseline) ? rawBaseline : null;
-      if (baseline && Boolean(series.valid[i]) !== Number.isFinite(rawBaseline)) {
-        throw new Error("The baseline forecasts do not match the evaluation mask.");
-      }
+      const forecasts = Object.fromEntries(state.comparisons.map((model, j) => {
+        const value = comparisons[j].getFloat64(i * 8, true);
+        if (Boolean(series.valid[i]) !== Number.isFinite(value)) {
+          throw new Error("The comparison forecasts do not match the evaluation mask.");
+        }
+        return [model.model_id, Number.isFinite(value) ? value : null];
+      }));
       return {timestamp, actual: series.actual[i], valid: Boolean(series.valid[i]),
-        predicted: useBaseline ? baselineValue : series.predicted[i],
-        other: useBaseline ? series.predicted[i] : baselineValue};
+        hybrid: series.predicted[i], forecasts};
     });
+    selectForecasts();
     if (desiredIndex !== undefined) state.index = desiredIndex;
   } else {
     if (series.run_id !== state.entry.id || series.model_id !== $("model").value || !series.points?.length) {
@@ -242,13 +257,13 @@ async function loadCell(epoch, desiredIndex) {
     if (!state.grid) {
       state.grid = window.ResearchGrid.mount($("research-grid"), {
         manifest: state.manifest, cells: state.cells, times: state.times, baseUrl: state.root,
-        cellId: Number(cellId), timeIndex: state.index, comparison: state.comparison,
-        comparisonRoot: state.comparisonRoot, useBaseline: baselineSelected(),
+        cellId: Number(cellId), timeIndex: state.index, comparisons: state.comparisons,
+        modelId: $("model").value,
         onSelectCell: (id) => selectCell(String(id)),
         onSelectTime: (index) => selectTime(index),
       });
     } else {
-      state.grid.selectModel(baselineSelected());
+      state.grid.selectModel($("model").value);
       state.grid.selectCell(Number(cellId));
       state.grid.selectTime(state.index);
     }
@@ -663,12 +678,14 @@ function renderWindow(keepWindow = false) {
   $("scrub").max = points.length - 1;
   const css = theme($("forecast"));
   const compare = Boolean(state.comparison), useBaseline = baselineSelected();
-  const selectedLabel = compare ? (useBaseline ? "GECOS baseline" : "Final hybrid") : "Predicted";
-  const otherLabel = useBaseline ? "Final hybrid" : "GECOS baseline";
+  const comparisonLabel = shortComparison(activeComparison());
+  const selectedLabel = compare ? (useBaseline ? comparisonLabel : "Final hybrid") : "Predicted";
+  const otherLabel = useBaseline ? "Final hybrid" : comparisonLabel;
   const selectedColor = css(useBaseline ? "--chart-baseline" : "--chart-predicted");
   const otherColor = css(useBaseline ? "--chart-predicted" : "--chart-baseline");
   $("point-readout").classList.toggle("baseline-selected", useBaseline);
   $("legend-predicted").textContent = compare ? "Final hybrid" : "Predicted";
+  $("legend-baseline").textContent = comparisonLabel;
   $("legend-baseline").hidden = !compare;
   $("other-readout").hidden = !compare;
   $("predicted-label").textContent = $("predicted-heading").textContent = selectedLabel;
@@ -758,7 +775,7 @@ function renderMetrics() {
   const research = isResearch();
   const fields = research ? researchMetrics : demoMetrics;
   const rows = research ? [state.metrics] : state.metrics.rows;
-  const selected = research ? (baselineSelected() ? state.comparison.metrics : state.metrics)
+  const selected = research ? (selectedComparison()?.metrics ?? state.metrics)
     : rows.find((item) => item.model_id === $("model").value);
   $("research-comparison").hidden = !state.comparison;
   if (state.comparison) renderComparison();
@@ -786,7 +803,7 @@ function renderMetrics() {
   $("metric-chart-panel").hidden = research;
   $("metric-rows").closest(".bento").classList.toggle("research", research);
   if (research) {
-    const scores = baselineSelected() ? state.comparison.cells : state.cells;
+    const scores = selectedComparison()?.cells ?? state.cells;
     const cell = scores.find((c) => String(c.id) === state.cellId);
     $("metric-caption").textContent = "Selected cell · full evaluation period";
     $("metric-headings").replaceChildren(...row(["Cell ID", "Valid pairs", "MAPE", "MAE"], "th").children);
@@ -816,8 +833,13 @@ function renderComparison() {
   const scoreRow = (name, s) => row([name, four.format(s.micro_mape_percent) + "%", four.format(s.micro_mae)]);
   $("comparison-rows").replaceChildren(
     scoreRow("Final hybrid", state.metrics), scoreRow("GECOS · ensemble forecast", metrics),
-    scoreRow("GECOS · mean of three run scores", mean));
-  $("seed-rows").replaceChildren(...seeds.map(s => scoreRow("Seed " + s.seed, s)));
+    scoreRow("GECOS · mean of three run scores", mean),
+    ...state.comparisons.slice(1).flatMap(model => [
+      scoreRow("Standalone TabICLv2 · ensemble forecast", model.metrics),
+      scoreRow("Standalone TabICLv2 · mean of three run scores", model.seed_mean),
+    ]));
+  $("seed-rows").replaceChildren(...seeds.map(s => scoreRow("GECOS · Seed " + s.seed, s)),
+    ...state.comparisons.slice(1).flatMap(model => model.seeds.map(s => scoreRow("TabICLv2 · Seed " + s.seed, s))));
   const gain = mean.micro_mape_percent - state.metrics.micro_mape_percent;
   $("comparison-gain").textContent = "Micro MAPE falls from " + four.format(mean.micro_mape_percent)
     + "% for the average GECOS run to " + four.format(state.metrics.micro_mape_percent)
@@ -840,7 +862,8 @@ function renderRecord() {
     $("dataset-description").textContent = "The evaluation uses the published Milan mobile activity dataset. The details below show the evaluation period, which observations were included, and how the results should be interpreted.";
     const from = state.localTimes[0], to = state.localTimes.at(-1);
     entries = [
-      ["Model", selectedModel()], ["Experiment", "Research record " + (baselineSelected() ? state.comparison.record : manifest.record)], ["Protocol", manifest.protocol_id],
+      ["Model", selectedModel()], ["Experiment", selectedComparison()?.config_id
+        ?? ("Research record " + (selectedComparison()?.record ?? manifest.record))], ["Protocol", manifest.protocol_id],
       ["Evaluation window", from + " – " + to + " Milan"],
       ["Unit", manifest.unit], ["Evaluation", "Every evaluated target is within the validation window, so this is not an independent test (independent_test=false)."],
       ["Missing forecasts", "The eight preceding observations and the target must be available for evaluation. Observed activity is shown wherever recorded."],
@@ -870,13 +893,13 @@ $("model").addEventListener("change", () => {
   if (state.comparison && !$("results").hidden && $("results").getAttribute("aria-busy") === "false"
       && state.cellId === $("cell").value) {
     if (state.displayedModel === $("model").value) return;
-    // Both complete traces are already loaded for this cell. Keep the visible time window.
-    for (const point of state.points) [point.predicted, point.other] = [point.other, point.predicted];
+    // All comparison traces are loaded for this cell. Keep the visible time window.
+    selectForecasts();
     state.displayedModel = $("model").value;
     renderMetrics();
     renderRecord();
     renderWindow(true);
-    state.grid?.selectModel(baselineSelected());
+    state.grid?.selectModel($("model").value);
     return;
   }
   if (!isResearch()) chooseDemoCells();
