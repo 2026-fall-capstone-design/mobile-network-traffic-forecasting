@@ -111,3 +111,34 @@
   .picker-panel,.picker-trigger,.picker-caret,.picker-option { transition:none; }
   .picker-panel[data-open]::after { animation:none; }
 }
+
+/* The two chart pickers share the research pickers’ drop, not their artwork. */
+.picker-compact {
+  width:100%; grid-template-columns:minmax(0,1fr);
+  transform:translateY(-5px) scaleY(.92); transform-origin:top;
+  transition:opacity 185ms var(--picker-ease),transform 235ms var(--picker-ease);
+}
+.picker-compact[data-above] { transform:translateY(5px) scaleY(.92); transform-origin:bottom; }
+.picker-compact[data-open] { transform:none; }
+.picker-compact .picker-option-list { max-height:min(216px,40vh); }
+.picker-compact .picker-choices { padding:9px; }
+.cell-picker-label {display:grid;gap:8px;min-width:0;}
+.cell-picker-field .picker-option {cursor:pointer;}
+.cell-picker-field .picker-option-list {position:relative;}
+.cell-picker-empty {margin:8px 6px;}
+.cell-picker-empty[hidden] {display:none;}
+.analysis-chart .cell-picker-label input {transition:background-color 180ms ease,border-color 220ms var(--picker-ease);}
+.analysis-chart .cell-picker-label input[aria-expanded="true"] {background-color:#edf2ea;border-color:var(--picker-active);}
+@media (prefers-reduced-motion:reduce) {
+  .picker-compact,.analysis-chart .cell-picker-label input {transition:none;}
+}
+.cell-picker-label {position:relative;gap:0;}
+.cell-picker-label::after {
+  content:"";position:absolute;inset:auto 4px 20px auto;width:7px;height:7px;
+  border:solid var(--picker-active);border-width:0 1.35px 1.35px 0;
+  pointer-events:none;transform:rotate(45deg);
+  transition:transform .24s var(--picker-ease);
+}
+.cell-picker-label:has(input[aria-expanded="true"])::after {transform:translateY(3px) rotate(225deg);}
+.analysis-field .cell-picker-label input {padding-inline-end:18px;}
+@media (prefers-reduced-motion:reduce) { .cell-picker-label::after {transition:none;} }
