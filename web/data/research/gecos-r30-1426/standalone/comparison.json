@@ -1,0 +1,44 @@
+{
+  "run_id": "gecos-r30-1426",
+  "model_id": "standalone-tabiclv2-ensemble",
+  "model_name": "Standalone TabICLv2 \u00b7 3-seed ensemble",
+  "config_id": "tabicl-cell-ctx2864+relnorm+time+act1+nbr1",
+  "ensemble_method": "arithmetic_mean",
+  "source_sha256": "824cc8f5282a364b10b8263f9075a95b082aec93cabcd00b8a18a17a26ca8c5c",
+  "grid_values_sha256": "7f00d7625ba0594e7f97e33c309e6f1b531547ebc2c9cbfd681f9db70ba61e5f",
+  "series_template": "series/{cell_id}.bin",
+  "grid_template": "grid/{block}.bin",
+  "metrics": {
+    "cell_count": 900,
+    "valid_count": 1283738,
+    "micro_mape_percent": 9.400414896410043,
+    "micro_mae": 28.219740320090434,
+    "macro_mae": 28.213854424985787,
+    "macro_mape_percent": 9.403917235874792
+  },
+  "seed_mean": {
+    "micro_mae": 28.22780410217864,
+    "micro_mape_percent": 9.403455934797995
+  },
+  "seeds": [
+    {
+      "seed": 53,
+      "source_sha256": "744889c348ecd0acc675a02424d4d093758974a242eff563931f8fead7712f4b",
+      "micro_mape_percent": 9.39931566551789,
+      "micro_mae": 28.216200707708673
+    },
+    {
+      "seed": 54,
+      "source_sha256": "9e9c238f6443cdea61f3f85ccb9628de72660a153e686aa932e18c893d9293ba",
+      "micro_mape_percent": 9.408037843664996,
+      "micro_mae": 28.236139260952633
+    },
+    {
+      "seed": 55,
+      "source_sha256": "5c4371d80780158cc5901686751901e7ee11bc101904f274c2bf2a39c67ff663",
+      "micro_mape_percent": 9.4030142952111,
+      "micro_mae": 28.23107233787462
+    }
+  ],
+  "cells_path": "cells.json"
+}

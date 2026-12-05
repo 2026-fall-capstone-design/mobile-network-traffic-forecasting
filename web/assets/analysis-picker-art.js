@@ -104,6 +104,16 @@
     <path class="apa-ink" d="M201 65l30 20-30 20m0-20h30"/>
     <text class="apa-flow-label" x="151" y="133">3 RUNS · MEAN</text>`);
 
+  const standalone = scene("standalone", `
+    <text class="apa-flow-label" x="28" y="36">25 FEATURES</text>
+    <text class="apa-flow-label" x="112" y="36">TABICLv2</text>
+    <path class="apa-paper apa-edge" d="M34 53h52v65H34zM112 59h70v53h-70z"/>
+    <path class="apa-grid" d="M47 53v65m13-65v65m13-65v65M34 66h52m-52 13h52m-52 13h52m-52 13h52"/>
+    <path class="apa-ink" d="M86 85h26m-6-5 6 5-6 5M182 85h14"/>
+    <path class="apa-echo" d="M196 85l15-19h18m-33 19h33m-33 0 15 19h18"/>
+    <path class="apa-ink" d="M229 66l20 19-20 19m0-19h20"/>
+    <text class="apa-flow-label" x="158" y="133">3 SEEDS · MEAN</text>`);
+
   const records = Object.freeze({
     run: Object.freeze({
       "gecos-r30-1426": Object.freeze({
@@ -127,6 +137,11 @@
         eyebrow: "Research baseline",
         description: "UPC assigns cells to two groups. Each group has its own RCTL forecaster. The displayed forecast averages three runs with different training seeds.",
         svg: baseline,
+      }),
+      "standalone-tabiclv2-ensemble": Object.freeze({
+        eyebrow: "Research model",
+        description: "Direct cell-wise TabICLv2 regression with relative log scaling and 25 input features (traffic lags, time, communication activity and neighbors). Forecasts average seeds 53, 54 and 55.",
+        svg: standalone,
       }),
       "last-value": Object.freeze({
         eyebrow: "Synthetic baseline",

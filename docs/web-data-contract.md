@@ -34,6 +34,10 @@
 
 시드별 micro MAPE의 평균은 **11.0544%**입니다. 지도와 차트에는 각 셀·시각에서 세 시드의 예측을 평균한 값을 사용하며, 이 예측선의 micro MAPE는 **11.0196%**입니다. 무효 시각의 예측은 두 레이아웃 모두 NaN으로 저장합니다. 데이터 검사는 시계열·지도 바이트 일치, 원래 예측 배열의 SHA-256, 셀별·전체 지표를 확인합니다. 원 논문의 900셀 수치는 별도로 출처를 표시합니다. [GECOS 논문 Table IV](https://eprints.gla.ac.uk/362429/1/362429.pdf#page=11)
 
+## Standalone TabICLv2 비교 모델
+
+`additional_comparison_paths`는 같은 실험에 추가할 비교 명세의 목록입니다. Standalone 모델은 `standalone/comparison.json`과 기존 기준선과 같은 단일 채널 바이너리 레이아웃을 사용합니다. 실제값, 시각, 유효 마스크는 기록 1426과 공유합니다. 별도 연구기록 번호를 부여하지 않고 configuration, seed별 CSV SHA-256, ensemble NPZ SHA-256 및 예측 배열 SHA-256을 기록합니다. 세 seed의 원 단위 예측을 산술평균한 뒤 지표를 계산하며, seed 지표의 평균과 구분합니다. 차트는 선택한 비교 모델과 hybrid를 함께 표시하고 hybrid 선택 시 기존 GECOS baseline과 비교합니다. 지도와 오차 및 KPI는 선택한 모델을 따릅니다.
+
 ## 합성 데모 v1
 
 다음 규약은 [1시간 합성 데모](demo-protocol.md)의 `schema_version: "1.0"`에 적용합니다.
