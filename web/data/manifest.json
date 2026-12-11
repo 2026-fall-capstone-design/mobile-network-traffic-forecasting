@@ -3,29 +3,29 @@
   "dataset": {
     "id": "synthetic-hourly-v1",
     "kind": "synthetic",
-    "unit": "합성 활동량",
+    "unit": "Synthetic activity",
     "timezone": "UTC",
-    "description": "구성 확인용 합성 데이터입니다. 실제 연구 성능을 나타내지 않습니다."
+    "description": "Synthetic hourly activity for the two demo baselines."
   },
   "runs": [
     {
       "id": "synthetic-demo-v1",
-      "label": "합성 데이터 기본 비교",
+      "label": "Synthetic baseline demo",
       "test_start": "2026-01-04T00:00:00Z",
       "test_end": "2026-01-04T23:00:00Z",
-      "generated_at": "2026-10-07T07:53:34.680044Z",
+      "generated_at": "2026-12-11T13:32:26.756989Z",
       "provenance": {
-        "commit": "91da780bed7098d3fe889b69d4019a31224acc1b",
+        "commit": "0933a582043627fe2641d7d02fba5df503650665",
         "dirty": false,
         "python": "3.12.13",
         "data_sha256": "575569bce1ddd45ba8c96bfd27f8c4e7d4e913fb5024fc54edb2e7fa45994e29",
-        "config_sha256": "0e27203d9a71cecb0436c10032d6237d0a866cd284fecd2973e0ff54e8aa69e9"
+        "config_sha256": "47f206c20bbc2f488cdf08eca004776d8d737c5cccae8601dbeef848b5f4e953"
       },
       "metrics_path": "metrics/synthetic-demo-v1.json",
       "models": [
         {
           "id": "last-value",
-          "label": "직전 값",
+          "label": "Last observation",
           "series": [
             {
               "cell_id": "1001",
@@ -43,7 +43,7 @@
         },
         {
           "id": "seasonal-24h",
-          "label": "24시간 전 값",
+          "label": "Same hour the previous day",
           "series": [
             {
               "cell_id": "1001",
