@@ -1,7 +1,7 @@
 # 협업 안내
 
-기본 환경 설치와 웹 실행은 [README](README.md)의 빠른 시작을 따릅니다.
-이 문서는 작업 브랜치에서 PR 병합까지의 흐름을 설명합니다.
+이 가이드는 개발 환경 준비부터 결과 데이터 검증, PR 병합까지의 작업 절차를 설명합니다.
+배포된 대시보드와 공개 코드·데이터의 위치는 [프로젝트 README](README.md)에서 확인할 수 있습니다.
 
 ## 협업 규칙
 
@@ -14,6 +14,16 @@
 | 브랜치 정리 | 병합한 원격 작업 브랜치는 자동으로 삭제됩니다. |
 
 ## 1. 작업 시작
+
+처음 작업할 때는 Git과 uv를 설치한 뒤 저장소를 복제하고 Python 환경을 준비합니다.
+
+```bash
+git clone https://github.com/2026-fall-capstone-design/mobile-network-traffic-forecasting.git
+cd mobile-network-traffic-forecasting
+uv sync --locked
+```
+
+웹 화면을 수정할 때는 [로컬 미리보기](web/README.md#run-locally)를 따라 브라우저에서 확인합니다.
 
 최신 `main`에서 작업 브랜치를 만듭니다.
 
@@ -58,6 +68,22 @@ uv run --locked python scripts/check_reproducibility.py
 의존성을 추가·변경할 때는 `pyproject.toml`과 `uv.lock`을 함께 반영합니다.
 Python 버전은 `.python-version`, CI의 uv 버전은
 [워크플로](.github/workflows/ci.yml)에서 관리합니다.
+
+### 저장된 예측값을 웹 데이터로 내보내기
+
+각 모델의 내보내기 스크립트는 NumPy가 포함된 `archive` 의존성 그룹을 사용합니다.
+모델에 맞는 스크립트의 `--help`에서 필요한 입력 파일과 경로를 확인합니다.
+
+```bash
+uv run --locked --group archive python scripts/export_research_1009.py --help
+uv run --locked --group archive python scripts/export_standalone_tabiclv2.py --help
+uv run --locked --group archive python scripts/export_research_1426.py --help
+```
+
+위 명령은 차례대로 GECOS 기준 모델, 단독 TabICLv2, 하이브리드의 도움말을 엽니다.
+실험 결과를 내보낸 뒤에는 `uv run --locked python -m traffic_forecasting check-data --site web`으로 공개 파일을 검증합니다. [웹 데이터 형식](docs/web-data-contract.md)
+
+합성 예제로 내보내기를 연습할 때는 `uv run --locked python -m traffic_forecasting demo --config configs/demo.yaml --output artifacts/demo-preview`를 실행합니다.
 
 ## 3. PR 작성
 
@@ -157,7 +183,7 @@ git pull --ff-only
 
 ## 작업 보드와 라벨
 
-[팀 작업 보드](https://github.com/orgs/2026-fall-capstone-design/projects/1)에는
+보드 접근 권한이 있는 GitHub 계정으로 로그인한 뒤 [팀 작업 보드](https://github.com/orgs/2026-fall-capstone-design/projects/1)에
 공유할 작업이나 PR을 추가합니다. 상태는 다음 기준으로 사용합니다.
 
 | 상태 | 의미 |
