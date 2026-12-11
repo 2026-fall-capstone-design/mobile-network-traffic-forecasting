@@ -18,6 +18,7 @@ On the GECOS track, records **1–642** cover the team's work before it received
 | --- | --- |
 | Original Milan internet-activity data and preprocessing instructions | [Telecom Italia dataset](https://doi.org/10.7910/DVN/EGZHFV) · [Data preparation guide](data/README.md) |
 | Observations, saved forecasts, and scores used by the dashboard | [Experiment catalog](web/data/catalog.json) · [Milan evaluation data](web/data/research/gecos-r30-1426/) · [File formats](docs/web-data-contract.md) |
+| Effects of cell grouping, forecast calibration, and model inputs on accuracy | [Ablation results](docs/research/ablation/README.md) |
 | Scripts that convert saved model outputs into dashboard files | [GECOS exporter](scripts/export_research_1009.py) · [Standalone TabICLv2 exporter](scripts/export_standalone_tabiclv2.py) · [Hybrid exporter](scripts/export_research_1426.py) |
 | Python code for data validation and the synthetic forecasting example | [Python package](src/traffic_forecasting/) · [Sample CSV](data/sample/traffic.csv) · [Tests](tests/) |
 | Static dashboard and deployment | [HTML entry point](web/index.html) · [JavaScript and CSS](web/assets/) · [GitHub Pages workflow](.github/workflows/ci.yml) |
