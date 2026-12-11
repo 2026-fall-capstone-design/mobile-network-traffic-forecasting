@@ -1,83 +1,67 @@
-# 공통 실험 규약: Milan-900-10min v1.2
+# Milan-900-10min v1.2 evaluation protocol
 
-모든 연구 모델은 **같은 데이터·입력·평가 표본**으로 비교합니다.
-현재 기준은 2026-10-23 개정된 [공통 데이터·평가 기준 v1.2 PDF](standards/milan-900-10min-v1.2.pdf)입니다.
-이 페이지는 PDF 11쪽 전체의 규칙을 저장소에서 찾고 적용하기 쉽게 옮긴 것으로, PDF의 쪽 번호를 함께 표시합니다.
-문서 반영일은 2026-10-23입니다.
+Compare models on the same observations, input windows, and evaluation samples. This guide covers the eleven pages of the team's October 23, 2026 revision and gives the corresponding PDF page for each part of the procedure. [Protocol v1.2 PDF](standards/milan-900-10min-v1.2.pdf)
 
-[데이터 준비](../data/README.md) · [결과 교환 형식](experiment-results.md) ·
-[실험 기록 양식](progress/README.md) · [과거 연구 찾기](research/README.md) · [기준 버전 이력](standards/README.md)
+[Data preparation](../data/README.md) · [Results exchange format](experiment-results.md) · [Experiment log](progress/README.md) · [Research archive](research/README.md) · [Protocol versions](standards/README.md)
 
-## v1.2에서 바뀐 기준
+## Changes in v1.2
 
-PDF 1쪽 기준입니다. 기존 저장소의 v1.0과 조건이 달라 **이전 점수를 v1.2 점수로 바꾸어 표기하지 않습니다.**
+PDF page 1 defines the following changes. Scores from earlier experiments keep the version under which they were measured.
 
-| 항목 | 이전 v1.0 | 현재 v1.2 |
+| Item | v1.0 | v1.2 |
 | --- | --- | --- |
-| 정규화 | 첫 20일의 셀별 min-max | 전체 30일의 유한 관측으로 셀별 min-max |
-| 검증·평가 | 뒤 10일을 5일씩 분리 | 뒤 10일 영역을 재사용; 평가는 검증의 부분집합 |
-| 타깃 경계 | 학습 `[8,2880)`, 검증 `[2880,3600)`, 평가 `[3600,4320)` | 학습 `[8,2872)`, 검증 `[2888,4320)`, 평가 `[2893,4320)` |
-| 평가 후보·유효 수 | 648,000 / 647,438 | 1,284,300 / 1,283,738 |
-| 우선 보고 | raw macro MAPE | raw micro MAPE와 micro MAE; macro MAPE·MAE도 필수 |
-| checkpoint 선택 | 정규화 검증 셀별 MAE의 동일 가중 평균 | 각 학습 모델의 유효 검증표본 전체 정규화 MAE |
+| Normalization | Per-cell minimum and maximum over the first 20 days | Per-cell minimum and maximum over finite observations in all 30 days |
+| Validation and evaluation | Two disjoint five-day periods in the final ten days | Both use the last ten days. Evaluation is a subset of validation. |
+| Target indices | Train `[8,2880)`, validate `[2880,3600)`, evaluate `[3600,4320)` | Train `[8,2872)`, validate `[2888,4320)`, evaluate `[2893,4320)` |
+| Candidate / valid evaluation pairs | 648,000 / 647,438 | 1,284,300 / 1,283,738 |
+| Main reported scores | Original-scale macro MAPE | Original-scale micro MAPE and micro MAE, with macro MAPE and macro MAE also required |
+| Checkpoint selection | Equally weighted average of per-cell normalized validation MAE | Normalized MAE over all valid validation samples belonging to the model |
 
-PDF는 v1.1에서 정한 float64 채점·네 지표 병기·시드 점수 평균과 앙상블 구분도 유지한다고 설명합니다.
-저장소에는 [이전 v1.0 PDF](standards/milan-900-10min-v1.0.pdf)를 이력으로 보존하며, v1.1 원본은 포함하지 않습니다.
+Version 1.2 retains the v1.1 rules for float64 scoring, reporting all four metrics, and reporting mean seed scores separately from scores on averaged predictions. The repository also holds the [v1.0 PDF](standards/milan-900-10min-v1.0.pdf). The original v1.1 PDF is unavailable here.
 
-## 적용 범위
+## Scope
 
-| 구분 | 적용할 기준 |
+| Setting | Conditions to report |
 | --- | --- |
-| 연구 기본 비교 | 밀라노 900셀·10분 간격·입력 8개·한 시점 앞 예측, 이 문서의 정확한 타깃 경계 |
-| 추가 조건 실험 | 다른 셀의 예측 입력, 외생변수, 긴 입력, 사전학습, 온라인 갱신 등의 사용 범위를 공개하고 별도 표로 보고 |
-| 현재 합성 데모 | [합성 데모 규약](demo-protocol.md)의 3셀·1시간 간격·MAE/RMSE |
-| 과거 아카이브 | 각 기록에 적힌 당시 조건과 결과. v1.2 재평가 결과로 간주하지 않음 |
+| Standard research comparison | 900 Milan cells, ten-minute intervals, eight inputs, one-step-ahead forecasts, and the target boundaries below |
+| Additional model inputs or training | Report other cells' inputs, external variables, longer histories, pretraining, or online updates in a separate comparison, with the scope of their use |
+| Synthetic example | Three hourly cell series with MAE and RMSE under the [demo protocol](demo-protocol.md) |
+| Historical records | The configuration and scores recorded at the time |
 
-**전체 30일 통계와 겹치는 검증·평가를 사용하는 재현 비교이며, 독립 미래 시험의 성능이 아닙니다.**
-실행 명세에 `independent_test=false`를 기록합니다. 제공 파일·현재 재현 코드에서 확인됐다는 내용은
-PDF의 보고이며, 원저자의 최종 입력·실행 이력 및 논문 점수와의 동일성은 미확정입니다.
+**The evaluation period overlaps validation, and all 30 days contribute to the scaler.** Record `independent_test=false` in the run manifest. The protocol describes what the team found in the supplied files and reproduction code. The original authors' final inputs and run history remain unconfirmed.
 
-현재 저장소의 로더·평가 코드·웹 스키마 v1은 합성 데모용입니다.
-이 문서의 반영만으로 10분 자료, 공통 마스크, 네 지표, 시드·앙상블 결과 처리가 구현되지는 않습니다.
-연구 결과는 먼저 [팀 교환 형식](experiment-results.md)으로 보관하고,
-웹 연결은 스키마·검증·화면을 함께 확장한 뒤 진행합니다.
+The repository's hourly loader, example scoring function, and v1 web schema serve the synthetic demo. For research runs, first save results in the [team exchange format](experiment-results.md). The Milan dashboard uses a separate format for ten-minute forecasts, shared masks, four metrics, and model comparisons. [Dashboard data formats](web-data-contract.md)
 
-## 데이터와 시간축
+## Data and time axis
 
-PDF 3쪽 기준입니다. Telecom Italia 밀라노 자료의 **Internet activity**를 사용합니다.
-물리적 바이트·MB나 실제 접속 건수로 환산하지 않으며, MAE의 단위는 원 데이터의 활동량 단위입니다.
+PDF page 3 specifies the **Internet activity** field in the Telecom Italia Milan dataset. MAE uses the dataset's activity units. These values do not give a count of connections or a volume in bytes or megabytes.
 
-| 항목 | 고정값 |
+| Item | Specification |
 | --- | --- |
-| 셀 ID | `100*r + c`, `r = 40..69`, `c = 40..69`, 각각 양 끝 포함 |
-| 셀 수·정렬 | 30 × 30 = 900개, 원래 ID 오름차순 |
-| 기간 | Europe/Rome 현지 2013-11-01 00:00부터 11-30 23:50까지 |
-| 간격·배열 | 10분, 시간 4,320행 × 셀 900열 |
-| 저장 시각 | UTC Unix epoch 밀리초, 64비트 정수 |
-| 현지 시간대 | `Europe/Rome`, 해당 11월은 UTC+01:00 |
-| 첫 시각 | `1383260400000` ms = UTC 2013-10-31 23:00 |
-| 마지막 시각 | `1385851800000` ms = UTC 2013-11-30 22:50 |
-| 행 인덱스 | `t = 0..4319`, `timestamp(t) = 1383260400000 + 600000*t` |
+| Cell ID | `100*r + c` with `r = 40..69` and `c = 40..69`, inclusive |
+| Cell count and order | 30 × 30 = 900 cells, sorted by original ID |
+| Period | November 1, 2013 at 00:00 through November 30 at 23:50 in Milan local time |
+| Interval and matrix shape | Ten minutes, 4,320 time rows × 900 cell columns |
+| Stored timestamps | UTC Unix epoch milliseconds as 64-bit integers |
+| Local time zone | `Europe/Rome`, UTC+01:00 that November |
+| First timestamp | `1383260400000` ms = October 31, 2013 at 23:00 UTC |
+| Last timestamp | `1385851800000` ms = November 30, 2013 at 22:50 UTC |
+| Row index | `t = 0..4319`, `timestamp(t) = 1383260400000 + 600000*t` |
 
-셀 집합은 `4040–4069, 4140–4169, …, 6940–6969`입니다.
-4040부터 6969 사이의 모든 정수를 선택하지 않습니다. 10,000셀 실험은 별도 규모로 보고합니다.
-타임스탬프는 구간 시작입니다. 현지 00:00은 `[00:00, 00:10)`의 활동량을 뜻합니다.
-UTC 날짜로 먼저 11월을 자르면 월 경계가 달라지므로 현지 기간으로 선택합니다.
+Select the blocks `4040–4069, 4140–4169, …, 6940–6969`. The gaps between blocks are outside the study grid. A 10,000-cell experiment is a separate scale. Timestamps mark interval starts, so local 00:00 denotes activity in `[00:00, 00:10)`. Apply the November date filter in Milan time to retain the correct month boundaries.
 
-## 집계와 정규화
+## Aggregation and normalization
 
-PDF 4쪽 기준입니다. 원시 TSV의 0-based 열 번호는 셀 ID `0`, 시각 `1`, 국가코드 `2`, Internet `7`입니다.
+PDF page 4 identifies the zero-based TSV columns for cell ID (0), timestamp (1), country code (2), and Internet activity (7).
 
-1. `(cell_id, timestamp, country_code)` 중복은 원인을 해결합니다. 중복 행을 그대로 더하지 않습니다.
-2. 지정한 900셀과 현지 11월의 10분 격자를 선택합니다.
-3. 같은 셀·시각의 유한한 Internet 값을 국가코드에 걸쳐 합산합니다.
-4. 유한한 값이 하나도 없거나 행이 없으면 `NaN`으로 둡니다. 일부 국가코드만 결측이면 나머지 유한한 값의 합을 사용합니다.
+1. Resolve duplicate `(cell_id, timestamp, country_code)` records before summing.
+2. Select the 900 cells and the ten-minute grid for November in local time.
+3. For each cell and time, sum finite Internet activity across country codes.
+4. If some codes are missing, sum the remaining finite values. If there are no rows or no finite values, store NaN.
 
-관측된 0은 결측이 아닙니다. 음수·무한대 원시 값은 데이터 오류입니다.
-국가코드 평균, SMS·통화 합산, 시간 평균이나 시간별 재표본화는 적용하지 않습니다.
+An observed zero is valid. Negative or infinite raw values are data errors. The procedure uses no country-code averaging, SMS or call counts, temporal averaging, or hourly resampling.
 
-셀별 계수는 **전체 30일 `y[0:4320, i]`의 유한한 관측**에서 계산하고 고정합니다.
-각 셀에 적어도 하나의 유한 관측이 있어야 하며 결측은 통계에서 제외하고 원 배열에는 보존합니다.
+Fit and freeze each cell's scaling parameters on finite observations in **the entire 30-day series**. Each cell must have at least one finite observation. Preserve missing entries in the array.
 
 ```text
 lo_i = nanmin(y[0:4320, i])
@@ -88,86 +72,63 @@ z[t,i] = (y[t,i] - lo_i) / scale_i
 y_pred_raw[t,i] = z_pred[t,i] * scale_i + lo_i
 ```
 
-뒤 10일의 극값도 학습 데이터의 척도에 반영됩니다. 학습기간만의 정보를 사용하는 전처리로 설명하지 않습니다.
-현재 30일의 유한 관측은 정규화 후 0–1에 들어가지만, 예측을 이 범위나 0 이상으로 자르지 않습니다.
-셀별 `lo`·`scale`·상수 셀 여부를 저장합니다. 학습 20일 스케일러, 추가 로그 변환·이상치 제거·평활화 등은 별도 조건입니다.
+Extrema in the final ten days affect the scale of the training data. Finite observations in the 30-day series fall within 0–1 after scaling. Keep forecasts unclipped, including negative values. Save `lo`, `scale`, and the constant-cell flag per cell. A training-only 20-day scaler, additional log transforms, outlier removal, and smoothing are separate conditions.
 
-저장 원 척도 배열과 계수, 역변환·최종 지표는 **float64**로 다룹니다.
-모델 입력·학습은 float32를 사용할 수 있지만, 채점 정답은 저장된 원 척도 배열에서 가져옵니다.
-float32로 변환한 정답을 다시 역변환해 채점하지 않습니다.
+Use float64 for the stored original-scale array, coefficients, inverse transforms, and final scores. Model inputs and training may use float32. For scoring, read the targets from the original-scale array to avoid a float32 round trip.
 
-## 기간 분할과 예측 입력
+## Target windows and forecast inputs
 
-PDF 5쪽 기준입니다. 분할은 입력 창의 시작이 아니라 **타깃 시각**으로 정합니다.
-달력상 20일/10일의 모든 타깃을 사용하는 것이 아니라 제공 코드의 창 경계를 보존합니다.
+PDF page 5 defines splits by the **target timestamp**. Use the supplied window boundaries within the 20-day training and ten-day validation periods.
 
-| 용도 | 타깃의 현지 시각 | 0-based 타깃 인덱스 | 셀당 후보 수 |
-| --- | --- | --- | --- |
-| 학습 | 11/01 01:20–11/20 22:30 | `8 <= t < 2872` | 2,864 |
-| 검증 | 11/21 01:20–11/30 23:50 | `2888 <= t < 4320` | 1,432 |
-| 평가 | 11/21 02:10–11/30 23:50 | `2893 <= t < 4320` | 1,427 |
+| Use | Local target times | Zero-based target index | Candidates per cell |
+| --- | --- | --- | ---: |
+| Training | Nov 1 01:20–Nov 20 22:30 | `8 <= t < 2872` | 2,864 |
+| Validation | Nov 21 01:20–Nov 30 23:50 | `2888 <= t < 4320` | 1,432 |
+| Evaluation | Nov 21 02:10–Nov 30 23:50 | `2893 <= t < 4320` | 1,427 |
 
 ```text
 X[t,i] = [z[t-8,i], ..., z[t-1,i]]
 target[t,i] = z[t,i]
 ```
 
-학습 영역 끝의 8개 타깃을 사용하지 않고, 검증은 21일 01:20부터 시작합니다.
-평가 시작은 검증보다 5시점(50분) 늦습니다. 경계에서 빠진 타깃을 임의로 복원하지 않습니다.
+The final eight candidate targets of the training period are omitted. Validation starts on November 21 at 01:20. Evaluation starts five intervals (50 minutes) later. Keep these boundary exclusions.
 
-| 첫 타깃 | 입력 구간의 시작 시각 |
+| First target | Start times of its eight input intervals |
 | --- | --- |
-| 11/01 01:20 | 11/01 00:00, 00:10, …, 01:10 |
-| 11/21 01:20 | 11/21 00:00, 00:10, …, 01:10 |
-| 11/21 02:10 | 11/21 00:50, 01:00, …, 02:00 |
+| Nov 1 01:20 | Nov 1 00:00, 00:10, …, 01:10 |
+| Nov 21 01:20 | Nov 21 00:00, 00:10, …, 01:10 |
+| Nov 21 02:10 | Nov 21 00:50, 01:00, …, 02:00 |
 
-타깃 구간이 시작되기 직전에 직전 8개 구간의 실제 관측으로 다음 10분 값 하나를 예측합니다.
-다음 시점에는 새로 관측된 실제 값을 입력에 넣습니다. 예측값을 되먹임하는 재귀 다단계 과제와 구분합니다.
-학습 미니배치는 섞을 수 있으나 시간축을 무작위로 분할하지 않습니다.
+Just before the target interval starts, predict one ten-minute value from the preceding eight observations. At the next forecast origin, use the newly observed activity. The task is rolling one-step forecasting. Training minibatches may be shuffled within the chronological split.
 
-모델 가중치의 경사 업데이트에는 위 학습 타깃을 사용합니다.
-정규화에는 전체 30일 통계를, 설정·checkpoint 선택에는 뒤 10일의 검증 정답을 사용합니다.
-평가는 검증의 부분집합이므로 독립 시험으로 해석하지 않으며, 검증·평가를 5일씩 나누지 않습니다.
-비교 후보·시드·탐색 예산·선택 규칙은 실행 전에 정하고 모든 시도와 선택을 기록합니다.
-별도 평가 결과를 본 뒤 유리한 실행만 남기지 않습니다.
+Use training targets for gradient updates, full-month statistics for normalization, and validation targets from the last ten days for model and checkpoint selection. Specify candidates, seeds, search budget, and selection rules before running the comparison. Log all trials and selections, including unsuccessful ones.
 
-기본 예측 입력은 대상 셀의 직전 8개 Internet 값입니다. 학습에는 같은 900셀의 학습기간을 사용할 수 있습니다.
-숨은 상태·특징 캐시도 직전 8개 입력 조건에 맞춥니다. 타깃 시점의 실제 값을 입력에 넣지 않습니다.
-다른 셀의 예측 입력, 외생변수, 긴 입력, 사전학습·온라인 갱신, 별도 학습형 변환·추가 특징은
-사용·적합 범위를 명시하고 기본 조건과 구분합니다.
+The standard input is the target cell's eight most recent Internet activity values. Training may pool data from the training periods of the same 900 cells. Hidden state and feature caches must respect the eight-observation window and exclude the target observation. For other-cell inputs, exogenous variables, longer histories, pretraining, online updates, additional learned transforms, or features, report what data were used to fit and apply each addition.
 
-## 결측과 공통 표본
+## Missing data and common scoring mask
 
-PDF 6쪽 기준입니다. 마스크는 모델·예측과 무관하게 동일 원자료로 한 번 계산합니다.
+PDF page 6 defines one mask computed from the observations for all models.
 
 ```text
 valid_q8[t,i] = all(isfinite(y[t-8:t+1, i]))
 mape_eligible[t,i] = valid_q8[t,i] and (y[t,i] > 0)
 ```
 
-NaN을 0으로 바꾸거나 보간·전방 채우기·후방 채우기를 하지 않습니다.
-4,320행 시간축을 유지하고 유효하지 않은 창만 제외합니다.
+Retain the 4,320-row time axis. Exclude invalid windows without replacing NaNs with zero, interpolating, or filling forward or backward.
 
-| 구간 | 후보 표본 | 유효 표본 | 제외 표본 |
-| --- | --- | --- | --- |
-| 학습 | 2,577,600 | 2,577,600 | 0 |
-| 검증 | 1,288,800 | 1,288,238 | 562 |
-| 평가 | 1,284,300 | 1,283,738 | 562 |
+| Window | Candidate pairs | Valid pairs | Excluded pairs |
+| --- | ---: | ---: | ---: |
+| Training | 2,577,600 | 2,577,600 | 0 |
+| Validation | 1,288,800 | 1,288,238 | 562 |
+| Evaluation | 1,284,300 | 1,283,738 | 562 |
 
-검증과 평가가 겹치므로 세 수를 독립 표본의 총수처럼 더하지 않습니다.
-이 수치는 **제공 PDF에 명시된 기준 데이터의 확인값**이며, 이번 문서 수정에서 원시 데이터를 새로 검산한 값은 아닙니다.
-PDF에는 결측 셀·시점 188개(11/29 92개, 11/30 96개), 결측이 있는 셀 2개,
-유한한 값 중 정확한 0 없음이 기록되어 있습니다. 188개 결측과 562개 제외 창은 서로 다른 집계입니다.
+These are the reference counts in the protocol PDF. The validation and evaluation counts overlap. The PDF reports 188 missing cell–time observations across two cells, with 92 on November 29 and 96 on November 30. No finite observation was exactly zero. One missing observation can invalidate several windows, giving 562 excluded windows.
 
-898셀은 검증 1,432개·평가 1,427개가 유효하고, 결측이 있는 두 셀은 각각 검증 1,151개·평가 1,146개가 유효합니다.
-검증에서도 셀별 유효 표본 수가 달라 macro와 micro가 같다고 가정할 수 없습니다.
-유효 표본의 예측 누락·NaN·무한대는 실행 실패입니다. 실패한 행이나 오차가 큰 셀만 빼고 점수를 계산하지 않습니다.
-더 긴 입력을 사용하면 별도 실험으로 입력 길이·변경된 마스크·표본 수를 공개합니다.
+For 898 cells, all 1,432 validation targets and 1,427 evaluation targets are valid. For each of the other two cells, 1,151 validation targets and 1,146 evaluation targets are valid. These unequal counts can make micro and macro scores differ. A missing, NaN, or infinite prediction for a valid target fails the run. Score every valid target, including those with large errors. For a longer input history, report the new window length, mask, and counts as a separate experiment.
 
-## 평가 지표
+## Metrics
 
-PDF 7쪽 기준입니다. 예측을 저장 계수로 원 활동량 척도로 역변환하고 **float64**로 채점합니다.
-`V_i`는 셀 i의 유효 시점, `V_i+`는 그중 정답이 양수인 시점입니다.
+PDF page 7 specifies scoring in **float64**, in the original activity units after inverse scaling. Let `V_i` be the valid timestamps for cell `i` and `V_i+` the subset with positive targets.
 
 ```text
 MAE_i = mean(abs(y - pred))                 # t in V_i
@@ -180,83 +141,58 @@ macro_MAPE_percent = 100 * macro_MAPE_ratio
 micro_MAPE_percent = 100 * micro_MAPE_ratio
 ```
 
-micro MAE의 합은 모든 유효 표본, micro MAPE의 합은 모든 **유효 양수 타깃**을 대상으로 합니다.
-양수 타깃이 있는 셀만 macro MAPE에 포함합니다. 임의 그룹의 평균을 다시 평균내지 않습니다.
-
-| 역할 | 지표 | 집계·단위 |
+| Reporting role | Metric | Weighting and units |
 | --- | --- | --- |
-| 주지표 | raw micro MAPE | 유효 양수 타깃 동일 가중, `%`와 비율 모두 저장 |
-| 우선 병기 | raw micro MAE | 유효 표본 동일 가중, 원 활동량 단위 |
-| 필수 병기 | raw macro MAPE | 양수 타깃이 있는 셀 동일 가중, `%`와 비율 모두 저장 |
-| 필수 병기 | raw macro MAE | 셀 동일 가중, 원 활동량 단위 |
+| Primary | Original-scale micro MAPE | Equal weight per valid positive target. Save the ratio and percentage. |
+| Report alongside primary | Original-scale micro MAE | Equal weight per valid observation, in activity units |
+| Also required | Original-scale macro MAPE | Equal weight per cell with positive targets. Save the ratio and percentage. |
+| Also required | Original-scale macro MAE | Equal weight per cell, in activity units |
 
-정답 0은 MAE에 포함하고 MAPE에서만 제외합니다. MAPE 분모에 epsilon을 넣거나 작은 양수 정답을 제외하지 않습니다.
-양수 타깃이 없는 셀은 macro MAPE에서 제외하고 셀 수를 보고합니다. 전체에 양수가 없으면 두 MAPE 모두 미정의입니다.
-음수 정답은 오류이며 음수 예측은 그대로 오차에 반영합니다. 반올림은 최종 표시 단계에서만 합니다.
-제공 코드의 float32 역변환·순차 누적과 작은 수치 차이가 날 수 있으므로 집계 정의 일치와 비트 단위 일치를 구분합니다.
+Pool all eligible terms directly for micro scores. For macro scores compute each cell's score first. Observed zeros contribute to MAE only. Keep all positive targets, including small values, and use their actual values as MAPE denominators, without an epsilon. Report how many cells have no positive target and exclude them from macro MAPE. Both MAPEs are undefined if the whole dataset has no positive targets.
 
-계산 예로 A 셀의 `1→0, 2→3`, B 셀의 `0→1, 4→2, 6→9`에서는
-macro·micro MAPE 모두 **62.5%**(비율 **0.625**), macro MAE **1.5**, micro MAE **1.6**입니다.
-이 예의 MAPE가 같은 이유는 두 셀의 양수 타깃 수가 같기 때문입니다.
-MAPE 비율 0.10은 10%이며 0.10%가 아닙니다. MAPE 차이는 `%p`, 상대 개선율은 `%`로 표시합니다.
-상대 개선율은 `(기준 오차 - 제안 오차) / 기준 오차 * 100`이며 기준 오차가 0이면 미정의입니다.
+Negative targets are data errors. Score negative predictions as recorded. Round only for display. The supplied code uses a float32 inverse transform and sequential accumulation, so two implementations of the same metric may differ in the last digits.
 
-## 설정 선택과 반복
+For example, let cell A have observed → predicted pairs `1→0, 2→3` and cell B have `0→1, 4→2, 6→9`. Each cell has two positive targets, so macro and micro MAPE both equal **62.5%** (ratio **0.625**). Macro MAE is **1.5** and micro MAE is **1.6**. A MAPE ratio of 0.10 represents 10%. Express an absolute MAPE difference in percentage points and a relative improvement as `(baseline error - proposed error) / baseline error * 100` percent. Relative improvement is undefined for a baseline error of zero.
 
-PDF 8쪽 기준입니다. 모델 구조·학습률·배치 크기·손실·학습 예산·종료 규칙·탐색 설정 수는 모델별로 공개합니다.
+## Model selection and repeated runs
 
-| 항목 | 규칙 |
+PDF page 8 requires each model's architecture, learning rate, batch size, loss, training budget, stopping rule, and number of configurations searched.
+
+| Item | Rule |
 | --- | --- |
-| 선택 점수 | 각 학습 모델에 속한 **유효 검증표본 전체의 정규화 MAE(val_loss)**. 셀별 평균을 다시 평균내지 않음 |
-| 설정·checkpoint | 선택 점수가 가장 낮은 것. 평가 전에 선택한 가중치를 명시적으로 복원 |
-| 같은 설정의 epoch 동률 | 정확한 동률이면 이른 epoch |
-| 검증 이후 재학습 | 검증까지 합친 재학습이나 추가 탐색은 별도 조건으로 기록 |
-| 반복 시드 | `53`, `54`, `55`; 매번 난수 생성기·모델·optimizer 상태 초기화 |
-| 보고 | 시드별 값, 3회 평균, 표본 표준편차 `ddof=1`, 같은 시드끼리 모델 차이 |
+| Selection score | Normalized validation MAE (`val_loss`) pooled over all valid validation samples assigned to the model |
+| Configuration and checkpoint | Select the lowest validation score and explicitly restore the chosen weights before evaluation |
+| Exact tie between epochs of one configuration | Use the earlier epoch |
+| Retraining after validation | Report training on the combined training and validation periods, or further search, as a separate condition |
+| Seeds | `53`, `54`, and `55`. Reset the random generator, model, and optimizer for each run. |
+| Reporting | Each seed's score, the three-run mean, sample standard deviation (`ddof=1`), and model differences paired by seed |
 
-현재 학습의 `val_loss`는 float32 경로이며 최종 보고용 원 척도 float64 오차와 구분합니다.
-학습 손실·검증 선택 점수·최종 평가 주지표를 각각 기록하고, 검증과 평가의 중복도 명시합니다.
-우수한 시드만 선택하지 않습니다. 추가 시드는 사전에 정해 비교 모델에 같이 적용합니다.
-동일 구조끼리는 가능한 경우 같은 시드의 초기 가중치를 공유하고 여부를 기록합니다.
-같은 시드가 다른 구조의 같은 초기 가중치나 GPU 비트 재현성을 뜻하지는 않습니다.
+Training uses float32 `val_loss`. Report the training loss, validation selection score, and final original-scale float64 metric separately, together with the overlap between validation and evaluation. Report all seeds. Prespecify any additional seeds and apply them to all models in the comparison. For identical architectures, share initial weights across models with the same seed when possible and record whether this was done. A common seed alone cannot guarantee identical initialization across architectures or bitwise GPU reproducibility.
 
-**시드별 점수의 평균과 예측평균 앙상블의 점수는 별도 결과입니다.**
-앙상블은 별도 `run_id`로 보고하고 구성 모델·시드·가중치를 검증에서 고정합니다.
-제안법이 앙상블이면 같은 구성 수·예측 집합의 단순 평균 기준과도 비교합니다.
-3시드는 한 평가기간의 학습 무작위성 반복이며 독립된 3개 기간이나 자동적인 99% 신뢰구간이 아닙니다.
-결정적 모델의 결과를 재사용하면 실제 실행 수와 재사용 수를 구분합니다.
+**Report the mean of per-seed scores and the score of an ensemble of averaged forecasts separately.** Give the ensemble its own `run_id` and fix its members, seeds, and weights on validation data. Compare a proposed ensemble with a simple average using the same component forecasts and component count. Three seeds measure training variability on one evaluation period. They do not provide three independent periods or a 99% confidence interval. For deterministic models, record the number of actual runs and the number of reuses.
 
-## 결과 전달과 구현 확인
+## Delivering and verifying results
 
-PDF 9쪽의 [팀 결과 교환 형식](experiment-results.md)에 예측·셀별 지표·시드별 요약·실행 명세를 저장합니다.
-모델의 학습과 평가 코드를 연결할 때는 다음 순서로 확인합니다.
+PDF page 9 specifies predictions, per-cell metrics, per-seed summaries, and a run manifest in the [team exchange format](experiment-results.md).
 
-1. 900개 ID, 4,320행 시간축, 집계와 전체 30일 스케일러를 대조합니다.
-2. 학습 `[8,2872)`·검증 `[2888,4320)`·평가 `[2893,4320)`의 타깃과 입력 창, `valid_q8`를 대조합니다.
-3. 평가 후보 1,284,300개와 유효 1,283,738개를 확인하고 모든 유효 타깃의 예측을 보존합니다.
-4. 원 척도 float64 역변환·정답·0 처리·분모와 네 지표를 PDF 7쪽 계산 예에 대조합니다.
-5. 선택한 가중치·epoch, 검증·평가 중복, 시드와 앙상블 구성, 비용 측정 범위를 기록합니다.
-6. 웹 연동을 구현할 때 현재 v1과의 차이를 [지원 범위 표](web-data-contract.md#연구-결과를-연결할-때)에 따라 해소합니다.
+1. Check the 900 IDs, the 4,320-row time axis, aggregation, and the full-month scaler.
+2. Verify the inputs, targets, and `valid_q8` for training `[8,2872)`, validation `[2888,4320)`, and evaluation `[2893,4320)`.
+3. Confirm 1,284,300 candidate and 1,283,738 valid evaluation pairs. Retain predictions for every valid target.
+4. Verify the float64 inverse transform, original-scale targets, treatment of zeros, denominators, and four metrics against the worked example on PDF page 7.
+5. Record the selected weights and epoch, overlap of validation and evaluation, seeds, ensemble composition, and the operations included in the cost measurement.
+6. For web export, follow the [Milan research data format](web-data-contract.md#hybrid-forecasts-from-record-1426) and validate the published series and maps against the source forecasts.
 
-PDF 10쪽 NumPy 예제는 원 배열 `(4320, 900)`과 평가 예측 `(1427, 900)`을 사용한 참조 계산입니다.
-벡터화·배치 처리로 바꾸어도 셀 ID·타깃 시각·입력 창·마스크·네 지표가 같아야 합니다.
-현재 `evaluation.summarize()`와 `check-data`는 합성 데모 규약만 검사하므로 이 기준의 검증을 대신하지 않습니다.
+The NumPy reference on PDF page 10 uses a raw array of shape `(4320, 900)` and evaluation predictions of shape `(1427, 900)`. A vectorized or batched implementation must agree on IDs, timestamps, input windows, masks, and all four metrics. The hourly demo's `evaluation.summarize()` checks a different task. The site's `check-data` command validates the published files. Verification of training, scaling, and protocol compliance also requires the run's source records.
 
-## 논문·과거 기록과의 관계
+## Relationship to the paper and earlier experiments
 
-PDF 11쪽은 논문의 설명, 제공 파일·현재 재현 코드에서 확인한 절차, 이번에 명시한 공통 규칙을 구분합니다.
-전체 30일 min-max, 뒤 10일 검증·평가 재사용, 학습 끝 8개 누락·평가 시작 5시점 오프셋과
-최종 micro 집계를 이번 재현 비교의 조건으로 채택합니다.
+PDF page 11 distinguishes the paper's description, the procedure observed in the supplied files and reproduction code, and the team's explicit conventions. The R30 comparison uses full-month min–max scaling, reuses the final ten days for validation and evaluation, skips the last eight training targets, starts evaluation five steps after validation, and reports micro scores as primary.
 
-저자의 최종 입력 CSV·실제 최종 타깃 목록·결측 처리·checkpoint와 논문 점수의 연결,
-반복·선정·신뢰구간 산출 방법은 미확정입니다. 현재 결측·0값·float64·시드 규칙까지 원저자 확인값이라는 뜻은 아닙니다.
-수치가 논문과 가깝다는 이유만으로 정확 재현을 확정하지 않습니다.
+The authors' final input CSV, exact target list, missing-data handling, mapping of checkpoints to paper scores, repetition and selection rules, and confidence interval method remain unconfirmed. The team's zero-handling, float64, and seed rules are documented here so its own results can be reproduced.
 
-과거 기록의 20/5/5·학습 20일 스케일러·macro 점수는 당시 조건으로 보존합니다.
-모델 간 개선율은 같은 데이터·스케일러·타깃·마스크·집계 조건의 실행끼리 계산합니다.
-v1.2는 전체 30일 통계와 겹치는 검증·평가를 사용하는 재현 비교이며, 독립 검증이 필요하면 별도 프로토콜로 구분합니다.
+Earlier 20/5/5-day comparisons retain their training-only 20-day scaler and macro scores. Calculate improvements between runs with the same data, scaling, targets, mask, and aggregation. An independent evaluation on future data requires its own protocol and held-out period.
 
-기준 PDF의 SHA-256:
+SHA-256 of the v1.2 PDF
 
 ```text
 d6e175dd3fc06a522518aedfc7ffe1f7f75c763d1a848f1aabde89de7c0b1b06

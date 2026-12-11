@@ -1,94 +1,72 @@
-# 연구 결과 교환 형식
+# Research results exchange format
 
-[공통 실험 규약](research-protocol.md)의 **Milan-900-10min v1.2** 결과를 팀원이 대조하기 위한 형식입니다.
-근거는 [기준 PDF 9쪽](standards/milan-900-10min-v1.2.pdf)입니다.
-CSV 또는 동등한 테이블을 사용하며, 연구 실행의 보관·비교에 쓰는 형식입니다. 웹 배포용 구조는 [웹 데이터 규약](web-data-contract.md)에 정리했습니다.
+Use CSV or an equivalent table to share and compare team runs under **Milan-900-10min v1.2**. Page 9 of the protocol specifies the exchange files. The dashboard has a separate format for publishing forecasts. [Evaluation protocol](research-protocol.md) · [Reference PDF](standards/milan-900-10min-v1.2.pdf) · [Dashboard data formats](web-data-contract.md)
 
-## 실행별 예측 테이블
+## Prediction table for each run
 
-평가 후보 전체 **1,284,300행을 실행마다 유지하는 방식**을 권장합니다.
-그중 `valid_q8=True`인 **1,283,738행에는 모두 유한한 예측**이 있어야 합니다.
-무효 창의 예측을 만들어 유효 표본으로 세지 않습니다.
-평가 파일에서 `(protocol_id, run_id, cell_id, timestamp_utc_ms)`가 행 식별 키입니다.
+Retain all **1,284,300 candidate evaluation rows** where possible. Every one of the **1,283,738 rows with `valid_q8=True`** must have a finite prediction. Invalid windows remain invalid. Within a single split, use `(protocol_id, run_id, cell_id, timestamp_utc_ms)` as the row key.
 
-| 필드 | 의미·조건 |
+| Field | Meaning |
 | --- | --- |
-| `protocol_id` | 데이터·분할·집계 규칙 버전. 이 기준은 `Milan-900-10min-v1.2`로 표기 |
-| `run_id` | 모델·설정·시드 또는 앙상블 구성을 유일하게 식별 |
-| `model_id`, `config_id` | 모델·확정 설정 식별자. 구조·버전은 실행 명세에 기록 |
-| `seed` | 단일 확률적 실행은 53, 54, 55; 앙상블을 단일 시드로 표시하지 않음 |
-| `ensemble_id` | 앙상블인 경우 별도 ID. 구성 모델·실행·시드·가중치 목록은 실행 명세에 저장 |
-| `split` | `train`, `validation`, `evaluation` 등 구간 이름 |
-| `cell_id` | 원래 셀 ID. 배열 열 번호로 대체하지 않음 |
-| `timestamp_utc_ms` | 타깃 구간의 시작 시각, UTC 정수 밀리초. 입력 마지막 시각이 아님 |
-| `y_true_raw` | 집계 후 정규화 이전 정답. 결측이면 빈 필드와 마스크로 표시 |
-| `y_pred_raw` | 원 척도 예측. 유효 표본에서는 누락·NaN·무한대 금지 |
-| `valid_q8` | 입력 8개와 타깃이 모두 유한한 공통 데이터 마스크 |
-| `mape_eligible` | `valid_q8=True`이고 `y_true_raw > 0` |
+| `protocol_id` | Version of the data, split, and aggregation rules. Use `Milan-900-10min-v1.2` for this protocol. |
+| `run_id` | Unique identifier for the model, configuration, and seed, or for an ensemble |
+| `model_id`, `config_id` | Model and configuration identifiers. Record the architecture and version in the run manifest. |
+| `seed` | A single stochastic run uses 53, 54, or 55. Identify an ensemble by its members. |
+| `ensemble_id` | Separate ID for an ensemble. List its models, runs, seeds, and weights in the manifest. |
+| `split` | Interval such as `train`, `validation`, or `evaluation` |
+| `cell_id` | Original cell ID, independent of the array column index |
+| `timestamp_utc_ms` | Start of the target interval, in integer UTC milliseconds |
+| `y_true_raw` | Aggregated observation in the original units, before normalization. For missing targets use an empty field and the mask. |
+| `y_pred_raw` | Original-scale forecast. Every valid row requires a finite value. |
+| `valid_q8` | Common mask indicating that the eight inputs and the target are all finite |
+| `mape_eligible` | `valid_q8=True` and `y_true_raw > 0` |
 
-표본 정렬은 원래 셀 ID와 타깃 시각으로 확인합니다.
-모델별 예측 실패나 작은 양수 정답을 이유로 행·셀을 삭제하거나 마스크를 다시 만들지 않습니다.
-원 정답·계수·역변환·채점은 float64로 다루고, 정답은 저장된 원 척도 배열에서 읽습니다.
+Align samples by original cell ID and target timestamp. Keep the common mask and the complete set of cells when assessing failed predictions or small positive targets. Read targets from the stored original-scale array. Use float64 for targets, coefficients, inverse transforms, and scoring.
 
-위 키는 구간별 파일에 적용합니다. **검증·평가를 한 테이블에 합칠 때는 키에 `split`을 추가**합니다.
-평가 타깃이 검증의 부분집합이므로 같은 셀·시각이 두 구간에 나타나는 것을 삭제하거나 두 독립 표본으로 합산하지 않습니다.
-동일 구간 내 키 중복은 오류로 확인합니다.
+**Add `split` to the row key when combining validation and evaluation in one table.** Evaluation is a subset of validation, so the same cell and time can legitimately occur in both. Preserve each split and its denominator. Duplicate keys within a split are errors.
 
-## 시드별 요약과 셀별 지표
+## Per-seed and per-cell scores
 
-| 저장할 항목 | 의미 |
+| Output | Definition |
 | --- | --- |
-| raw micro MAPE(%)와 비율 | 우선 보고. 모든 유효 양수 타깃의 상대오차 평균과 그 값 × 100 |
-| raw micro MAE | 우선 병기. 모든 유효 표본의 절대오차 평균, 원 활동량 단위 |
-| raw macro MAPE(%)와 비율 | 필수 병기. 양수 타깃이 있는 셀별 MAPE의 동일 가중 평균 |
-| raw macro MAE | 필수 병기. 셀별 MAE의 동일 가중 평균, 원 활동량 단위 |
-| 유효 행 수 | `valid_q8=True`인 표본 수 |
-| MAPE 양수 타깃 수 | `mape_eligible=True`인 표본 수; micro MAPE의 분모 |
-| MAPE 포함·제외 셀 수 | 양수 타깃이 있는 셀과 없는 셀의 개수 |
-| 0 타깃 수 | 유효 표본 중 정답 0의 개수; MAE에는 포함 |
-| 셀별 결과 | 셀 ID, 유효 수, 양수 타깃 수, MAE, MAPE와 정의 가능 여부 |
+| Original-scale micro MAPE, ratio and percent | Primary score. Mean absolute relative error across valid positive targets, also reported × 100. |
+| Original-scale micro MAE | Mean absolute error across all valid samples, in activity units |
+| Original-scale macro MAPE, ratio and percent | Equal-weight mean of per-cell MAPEs for cells with positive targets |
+| Original-scale macro MAE | Equal-weight mean of the per-cell MAEs, in activity units |
+| Valid rows | Count with `valid_q8=True` |
+| Positive targets for MAPE | Count with `mape_eligible=True`, the denominator for micro MAPE |
+| Cells included in or excluded from MAPE | Counts of cells with and without a positive target |
+| Zero targets | Count of valid observations equal to zero. Include them in MAE. |
+| Per-cell results | Cell ID, valid and positive target counts, MAE, MAPE, and whether MAPE is defined |
 
-양수 타깃이 없는 셀은 macro MAPE에서 제외하고, 전체에 양수 타깃이 없으면 두 MAPE 모두 미정의입니다.
-MAPE가 정의되지 않는 셀이나 전체 결과를 0점으로 채우지 않습니다.
-분모에 epsilon을 더하지 않고, 예측을 0 이상으로 자르지 않습니다. 반올림은 모든 계산을 마친 뒤 표시할 때만 합니다.
+Exclude cells without positive targets from macro MAPE. If no target is positive anywhere, both MAPEs are undefined. Preserve undefined values. Use the observed positive target as the denominator without adding an epsilon. Retain negative predictions and round only for display.
 
-시드 53·54·55의 개별 값과 **점수 평균·표본 표준편차(`ddof=1`)**를 제공합니다.
-예측을 표본별로 평균한 뒤 다시 채점한 **앙상블 점수는 별도 `run_id`와 별도 행**으로 보고합니다.
-앙상블 구성·가중치는 검증에서 고정하고, 같은 구성 수·예측 집합의 단순 평균 기준을 함께 제시합니다.
-개별 시드 모델 대비 개선과 단순 평균 앙상블 대비 추가 개선을 구분합니다.
+Report each of seeds 53, 54, and 55, the mean of their scores, and the sample standard deviation (`ddof=1`). An ensemble averages forecasts per sample and then computes a new score. Give it a separate `run_id` and table row. Fix the members and weights on validation data and include a simple-average baseline using the same set and number of component forecasts. Report the gain over individual seeds separately from any additional gain over simple averaging.
 
-같은 조건·같은 시드끼리 기준 모델과의 차이를 계산합니다.
-MAPE(%) 차이의 단위는 **퍼센트포인트(%p)**, 상대 개선율의 단위는 **%**입니다.
-상대 개선율은 `(기준 오차 - 제안 오차) / 기준 오차 * 100`이며 기준 오차가 0이면 미정의입니다.
-데이터·정규화·타깃·마스크·집계가 다른 결과끼리 개선율을 계산하지 않습니다.
+Pair the model and baseline by seed and experimental conditions. Use **percentage points** for an absolute difference in MAPE percentages and **percent** for relative improvement. Compute relative improvement as `(baseline error - proposed error) / baseline error * 100`. It is undefined when the baseline error is zero. Comparisons require the same data, scaling, targets, mask, and aggregation.
 
-## 실행 명세
+## Run manifest
 
-| 범주 | 남길 정보 |
+| Category | Information to record |
 | --- | --- |
-| 식별 | `protocol_id`, `run_id`, 모델·설정·시드 또는 앙상블 ID와 구성 목록 |
-| 데이터 | 원시·처리 파일 위치와 해시, 셀 900개·시각 4,320개의 배열 순서와 각각의 해시 |
-| 전처리 | 집계 규칙, 전체 30일 scaler fit `[0,4320)`, 저장 `lo`·`scale`·상수 셀 여부, 스케일러·마스크 해시 |
-| 타깃 | 학습 `[8,2872)`, 검증 `[2888,4320)`, 평가 `[2893,4320)`, 입력 q8 |
-| 평가 해석 | 검증·평가 중복과 전체 30일 통계 사용, `independent_test=false` |
-| 정밀도 | 원 배열·계수·역변환·채점 float64, 모델 입력·학습 dtype과 `val_loss` float32 경로 구분 |
-| 모델 | 코드 커밋, 모델·가중치 버전, 구조, 추가 입력·사전학습·온라인 갱신 및 적합 범위 |
-| 선택 | 각 학습 모델의 유효 검증표본 전체 정규화 MAE, 선택 설정·checkpoint·epoch, 동률 처리, 평가 전 가중치 복원 |
-| 학습 | 손실·학습률·배치·예산·종료 규칙·탐색 횟수·시드·초기 가중치 공유 여부 |
-| 실행 | 명령·설정, 환경·장치, 실패·재시도·재사용 여부와 실제 실행 수 |
-| 결과 | 예측·셀별 지표·요약·로그 위치, 기본 비교 또는 추가 조건 실험 구분 |
+| Identifiers | `protocol_id`, `run_id`, model, configuration, seed or ensemble ID and members |
+| Data | Locations and hashes of raw and processed files, order and hashes of the 900 cell IDs and 4,320 timestamps |
+| Preprocessing | Aggregation, full-month scaler fit on `[0,4320)`, saved `lo`, `scale`, constant-cell flags, scaler and mask hashes |
+| Targets | Training `[8,2872)`, validation `[2888,4320)`, evaluation `[2893,4320)`, and q8 input |
+| Interpretation | Overlapping validation and evaluation windows, full-month statistics, and `independent_test=false` |
+| Precision | Float64 original arrays, coefficients, inverse transforms, and scores. Record the model input and training dtypes and the float32 `val_loss` calculation. |
+| Model | Code commit, model and weight versions, architecture, added inputs, pretraining, online updates, and the data used to fit them |
+| Selection | Normalized MAE on all valid validation samples assigned to each model, chosen configuration, checkpoint and epoch, tie handling, and weight restoration before evaluation |
+| Training | Loss, learning rate, batch size, budget, stopping rule, search count, seeds, and whether initial weights were shared |
+| Execution | Command, configuration, environment, hardware, failed attempts, retries, reuse, and actual run count |
+| Results | Locations of predictions, per-cell metrics, summaries, and logs. Identify standard and additional-condition experiments. |
 
-파일 형식이 다르면 파일 해시도 다릅니다. 해시와 함께 배열값·ID·시각의 동등성을 확인합니다.
-원시 데이터와 큰 실행 결과는 [Git 제외 저장 위치](../data/README.md#저장-위치)에 보관하고 팀 공유 경로를 남깁니다.
+Different serializations of the same arrays can have different file hashes. Check the actual values, IDs, and times as well as the hashes. Keep raw data and large outputs in the team's shared storage and record their locations. [Storage locations](../data/README.md#storage-locations)
 
-## 시간과 메모리
+## Time and memory
 
-전처리, 모델 준비·학습, 예측, 파일 입출력을 나누어 측정하고 전체 비용도 보고합니다.
-같은 장비와 측정 구간을 사용하며, GPU 작업 완료를 동기화한 뒤 시간을 멈춥니다.
-첫 실행과 캐시를 사용한 반복 실행을 구분합니다.
-GPU 전용 메모리와 시스템 RAM을 따로 기록하고 공유 메모리를 전용 VRAM에 더하지 않습니다.
-다른 장비에서 얻은 논문 시간과 직접 속도 우위를 계산하지 않습니다.
+Report total cost and separate timings for preprocessing, model preparation and training, forecasting, and file I/O. Use the same hardware and measurement boundaries across comparisons. Synchronize GPU work before stopping the timer. Distinguish the first run from cached repeats. Report dedicated GPU memory and system RAM separately and exclude shared memory from dedicated VRAM. Timing comparisons with the paper require equivalent hardware.
 
-## 웹에 결과 연결
+## Adding results to the dashboard
 
-연구기록 1426의 실제값·예측값은 [웹 데이터 규약](web-data-contract.md)에 따라 UTC 밀리초와 공통 마스크를 보존한 채 셀별 파일로 내보냅니다. 모델을 추가할 때는 실행별 예측 파일의 셀·타깃 시각·마스크와 지표 분모를 먼저 대조합니다. 서로 다른 평가를 사용한 모델은 별도 실험으로 표시합니다.
+Record 1426 exports observations and forecasts into per-cell files with UTC millisecond timestamps and the common mask. Before registering another model, match its cells, target times, mask, and metric denominators to the published run. Register models evaluated under different conditions as separate experiments. [Dashboard data formats](web-data-contract.md)

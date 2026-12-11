@@ -15,7 +15,7 @@ from traffic_forecasting.data import iso_time, load_hourly, parse_time
 from traffic_forecasting.evaluation import summarize
 from traffic_forecasting.forecasting import lag_forecast
 
-MODELS = (("last-value", "직전 값", 1), ("seasonal-24h", "24시간 전 값", 24))
+MODELS = (("last-value", "Last observation", 1), ("seasonal-24h", "Same hour the previous day", 24))
 
 
 def read_json(path: Path) -> dict:
@@ -109,7 +109,7 @@ def run_demo(config_path: Path, output: Path | None = None) -> Path:
                 "kind": "synthetic",
                 "unit": config["unit"],
                 "timezone": config["timezone"],
-                "description": "구성 확인용 합성 데이터입니다. 실제 연구 성능을 나타내지 않습니다.",
+                "description": "Synthetic hourly activity for the two demo baselines.",
             },
             "runs": [
                 {

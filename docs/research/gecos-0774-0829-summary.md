@@ -1,55 +1,31 @@
-# GECOS 후속 연구 핵심 요약 774–829
+# GECOS research summary for records 774–829
 
-[연구기록 안내](README.md) · [이전 643–773번 요약](gecos-0643-0773-summary.md) · [다음 830–974번 요약](gecos-0830-0974-summary.md) · [공통 실험 규약](../research-protocol.md)
+[Research archive](README.md) · [Records 643–773](gecos-0643-0773-summary.md) · [Records 830–974](gecos-0830-0974-summary.md) · [Evaluation protocol](../research-protocol.md)
 
-> 이 요약은 당시 20/5/5 분할과 macro MAPE 등 출처의 조건·수치를 보존합니다. 현재 [공통 실험 규약 v1.2](../research-protocol.md)의 전체 30일 정규화·검증/평가 재사용·micro 우선 보고로 재평가한 결과가 아닙니다.
+The team finished the **900-cell cluster-count experiment** prepared in record 773. The existing U20 baseline had lower validation error than all 18 new configurations. Combining per-cell autoregression with a shared residual model later improved on autoregression alone, but simple controls remained competitive. Choosing new memberships, compressing the training data, and sharing weights had yet to demonstrate an additional benefit. The D62 comparison stopped at its RAM limit.
 
-기록 774–829번의 56개 기록을 다룬 제공 문서에서 핵심 결과와 남은 과제를 추렸습니다.
-아래 수치와 완료 상태는 2026년 10월 20일 14시 36분 기준 문서의 보고 내용이며, 이번 게시에서 개별 원기록이나 실험 결과를 독립적으로 재검증한 것은 아닙니다.
+This summary reflects the 56 entries in the team's report as of October 20, 2026 at 14:36. The scores use the original 20/5/5-day split and macro MAPE. Version 1.2 uses a full-month scaler, overlapping validation and evaluation windows, and micro MAPE as the primary score. [Current evaluation protocol](../research-protocol.md)
 
-앞선 773번에서 준비했던 **900셀 군집 수 확대 실험은 완료됐지만, 기존 기준을 넘는 신규 방법은 확보하지 못했습니다.**
-이후 셀별 자기회귀 예측과 군집 공유 잔차 모델을 결합하는 방향에서 개선을 관찰했습니다.
-다만 새로운 소속 선택·자료 압축·가중치 공유의 추가 효과는 입증하지 못했고, 최신 D62 비교는 RAM 보호 종료로 판정이 보류됐습니다.
+## Main results
 
-이후 진행은 [830–974번 후속 요약](gecos-0830-0974-summary.md)에서 확인합니다.
-D62 후속 판정, 900셀 정확도 목표로의 전환, Tab 조건부 전문가 선택의 검증 개선과 최종 평가 진행 상태를 연결했습니다.
-
-## 핵심 결과
-
-| 핵심 기록 | 주요 내용과 결론 |
+| Records | Experiment and finding |
 | --- | --- |
-| 774–804 | **확인 자료·통계·대리 판단 기준 재검토.** CESNET과 Abilene의 후보 자료를 확보했으나 독립 확인 설정과 미노출성 인증은 남았습니다. 저장 예측을 이용한 간단한 모델 선택은 U20보다 악화했고, 기울기·짧은 학습 반응으로 실제 재학습 성능을 대신 판단하는 방법의 한계도 검토했습니다. |
-| 805 | **900셀 군집 수 확대 완료.** K=2·4·8을 비교했으며 신규 18설정 모두 검증 MAPE에서 기존 U20 K2를 넘지 못했습니다. 기존 기준은 10.0458%, 신규 중 최저인 T2 K4는 10.0631%였습니다. 기노출 평가에서 유리한 결과만 골라 방법을 채택하지 않았습니다. |
-| 806–809 | **기울기 기반 소속 선택과 동적 배정의 추가 효용 미확보.** 간단한 대조와 같은 소속을 선택하거나 사전 비용 기준을 초과했습니다. 입력별 동적 배정도 기존 U14보다 예측오차가 높았습니다. |
-| 810–813 | **셀별 AR와 군집 공유 잔차의 결합에서 개선 관찰.** 개발 MAPE는 AR 단독 12.0279%, 결합 C11 10.8577%였습니다. 그러나 같은 크기의 무작위 소속 C12가 10.4597%로 더 좋아, 소속 선택 방법의 우위는 별도로 입증해야 합니다. |
-| 814–823 | **소속 선택·학습 자료 변경의 한계 확인.** 제안 소속과 자료 압축은 대조보다 성능이 나빴습니다. 학습 자료와 예측 수혜자를 분리한 변경도 상대 개선이 0.3041%에 그쳐 3% 기준에 미달했습니다. 대리 목적값의 개선이 최종 예측 개선으로 이어지지 않았습니다. |
-| 824–825 | **RCTL 앞 3블록의 가중치 공유 기각.** 파라미터는 433,346개에서 333,442개로 줄었지만, MAPE는 개별 모델보다 10.32% 악화했고 32셀 중 30셀에서 나빠졌습니다. 전체 방법 비용의 이점도 확정하지 못했습니다. |
-| 826–829 | **전체 학습 상태 반응의 검증 진행 중.** 가중치·Adam 상태·군집별 BN·학습 순서·체크포인트 선택을 함께 다루는 접근을 검토했습니다. D62는 일부 경로 실행 후 RAM 보호 종료돼 전체 비교가 미완료입니다. 중단 후 재개를 위한 영속 기록의 구현·검산까지 완료했습니다. |
+| 774–804 | **Confirmation data, statistics, and surrogate scores.** The team obtained candidate CESNET and Abilene data. An independent setup and confirmation of no prior exposure were still pending. Simple selection using stored predictions performed worse than U20. Gradients and short training runs also proved limited as proxies for full retraining. |
+| 805 | **Cluster-count comparison.** At K = 2, 4, and 8, none of the 18 new configurations beat U20 K2's validation MAPE of 10.0458%. The best new configuration, T2 K4, scored 10.0631%. The team kept the existing method and treated the previously viewed evaluation period as development evidence. |
+| 806–809 | **Gradient-based and dynamic assignment.** The gradient-based approach either selected the same memberships as a simple control or exceeded the preset cost limit. Input-dependent assignment had higher forecast error than the existing U14 grouping. |
+| 810–813 | **Per-cell autoregression and a shared residual model.** Development MAPE fell from 12.0279% for autoregression alone to 10.8577% for combination C11. Size-matched random groups (C12) scored 10.4597%, leaving the contribution of the grouping rule unresolved. |
+| 814–823 | **Membership and training-data changes.** The proposed memberships and compressed data performed worse than their controls. Separating training data from the cells receiving forecasts produced a 0.3041% relative improvement, below the 3% criterion. Better surrogate scores did not consistently predict better forecasts. |
+| 824–825 | **Sharing the first three RCTL blocks.** Parameter count fell from 433,346 to 333,442, but MAPE increased by 10.32% relative to separate models. Error rose in 30 of 32 cells. An overall cost advantage remained unconfirmed. |
+| 826–829 | **Approximating the full training response.** D62 considered weights, Adam optimizer state, per-cluster batch normalization, training order, and checkpoint selection. A RAM safeguard stopped the run after some paths completed. The team implemented and checked persistent records for resuming it. |
 
-## 평가 조건
+## Conditions and open questions
 
-AR는 셀별 과거값을 이용하는 자기회귀이고, RCTL은 군집 구성원이 공유하는 신경망 예측기입니다. K는 군집 수, BN은 배치 정규화입니다.
-MAPE는 양수 원시 목표의 셀별 백분율 오차를 셀마다 같은 비중으로 평균한 값이며, 낮을수록 좋습니다. 상대 개선·악화율과 퍼센트포인트 차이를 구분합니다.
+AR denotes per-cell autoregression. RCTL is a neural forecaster shared by cells within a cluster, K is the number of clusters, and BN denotes batch normalization. Macro MAPE averages absolute percentage errors on positive original-scale targets within each cell and gives each eligible cell equal weight. A relative percentage change and a percentage-point change measure different quantities.
 
-K01은 900셀, 학습 1–20일·검증 21–25일·기노출 평가 26–30일, 시드 53·54·55를 비교했습니다.
-후속 개발 실험의 주요 조건은 32셀, 학습 1–14일·선택 및 검사 15–20일, 시드 53입니다.
-**900셀 K01 결과와 32셀 개발 결과는 조건이 달라 절대 수치를 직접 비교하지 않습니다.**
-후속 실험 대부분은 이미 노출된 자료와 같은 검사 기간을 사용했으므로, 여러 결과를 독립 재확인으로 합산하지 않습니다.
+The 900-cell K01 experiment trained on November 1–20, validated on November 21–25, and evaluated on the previously seen November 26–30 window with seeds 53, 54, and 55. Most subsequent development runs used 32 cells and seed 53, trained on November 1–14, and used November 15–20 for selection and checks. Compare scores within their respective setups. Repeated use of the same period limits independent confirmation.
 
-## 다음 확인 과제
+At the end of the reporting period, the team planned to finish the remaining D62 paths and check the approximation against full training. It also planned to test whether changing group membership or the extent of residual sharing added value over strong controls, and to finalize independent confirmation data and statistical methods. Adoption depended on accuracy, MAE, performance across seeds, and total cost. The underlying question was how accurately the team could predict the error and cost of sharing or specializing model components after training and selection. [Experiment log](../progress/README.md) · [Next results, including D62](gecos-0830-0974-summary.md)
 
-- D62의 남은 경로와 전체 비교를 완료해 근사의 충실도를 판단합니다.
-- 지역 AR·공유 잔차 결합을 기반으로, 소속과 공유 범위 변경이 강한 대조보다 추가 이득을 주는지 확인합니다.
-- 미노출 확인 자료와 통계 절차를 확정하고, 예측 개선·다중 시드·MAE·전체 비용의 채택 조건을 함께 검증합니다.
+## Source and coverage
 
-현재 핵심 질문은 **어떤 부분을 공유하고 개별화할지 결정할 때, 실제 학습·모델 선택 후의 전체 셀 오차와 추가 비용을 얼마나 정확하게 판단할 수 있는가**입니다.
-위 과제는 출처 문서의 기준 시점에 남아 있던 후속 연구 항목입니다. 팀의 새 실험은 [공통 실험 규약](../research-protocol.md)과 [실험 기록 양식](../progress/README.md)에 조건을 명시합니다.
-
-## 출처와 범위
-
-- 출처: `GECOS_연구기록_774_829_핵심요약.docx`
-- 문서 기준 시각: 2026년 10월 20일 14시 36분. 대상: 공식 연구기록 774–829번, 56건.
-- 원본 SHA-256: `389d3b5a39f89a46ffdb6ccd3a71adec60cc320a7d79e280c2e80786abdb9ac5`
-
-제공 문서 전체를 읽고 핵심만 옮겼습니다. 개별 원기록의 전체 과정·결과와 실행 파일은 포함하지 않습니다.
-이전 진행은 [643–773번 요약](gecos-0643-0773-summary.md), 기존 아카이브의 정리 범위는 [연구기록 안내](README.md#정리된-범위)에서 확인합니다.
+The Word report *GECOS research records 774–829* covers 56 official entries. Its SHA-256 is `389d3b5a39f89a46ffdb6ccd3a71adec60cc320a7d79e280c2e80786abdb9ac5`. The team reviewed the complete report and summarized its findings. It did not independently rerun each experiment or publish the internal executables. [Original source citation](https://github.com/2026-fall-capstone-design/mobile-network-traffic-forecasting/blob/03d438d3c18c90ae9961e9684aa5b82f5d4c49e4/docs/research/gecos-0774-0829-summary.md) · [Earlier archive coverage](README.md#archive-coverage)

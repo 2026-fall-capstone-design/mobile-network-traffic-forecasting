@@ -1,68 +1,53 @@
-# TabICL 연구기록 안내
+# TabICL research archive
 
-과거에 무엇을 검토했고 어떤 조건에서 판단했는지 찾기 위한 아카이브입니다.
-새 실험은 [공통 실험 규약: Milan-900-10min v1.2](../research-protocol.md)를 적용합니다.
-과거 기록의 조건과 점수는 당시 근거이며, 새 기준으로 재평가된 결과가 아닙니다.
-특히 기존 20/5/5 분할·학습 20일 정규화·macro MAPE 결과와, v1.2의 전체 30일 정규화·검증/평가 중복·micro MAPE 결과를 구분합니다.
+Use this archive to find earlier experiments, the conditions under which they ran, and the evidence behind each decision. New experiments follow [Milan-900-10min v1.2](../research-protocol.md). Historical scores retain their original definitions. Earlier studies used a 20/5/5-day split, scaling on the first 20 days, and macro MAPE. Version 1.2 uses all 30 days for scaling, overlapping validation and evaluation windows, and micro MAPE as the primary metric.
 
-## 먼저 찾을 문서
+## Find a record
 
-| 목적 | 문서 |
+| What you want to find | Where to look |
 | --- | --- |
-| 비슷한 연구를 이미 했는지 확인 | [문제별 과거 시도](prior-attempts.md) |
-| 상세 정리된 기록의 제목과 번호 확인 | [상세 기록 목록](record-index.md) |
-| 나머지 기록의 주제 확인 | [519개 번호별 핵심 내용](remaining-records-summary.md) |
-| 643–773번 공통 실험 기반과 소속 수정 결과 확인 | [643–773번 핵심 요약](gecos-0643-0773-summary.md) |
-| 774–829번 군집 수 확대·잔차 모델 개발 확인 | [774–829번 핵심 요약](gecos-0774-0829-summary.md) |
-| 830–974번 목표 전환·조건부 전문가 선택·평가 진행 상태 확인 | [830–974번 핵심 요약](gecos-0830-0974-summary.md) |
-| 975–1439번 R30 평가·TabICLv2 보정·후속 입력 비교 확인 | [975–1439번 핵심 요약](gecos-0975-1439-summary.md) |
-| 판단이 바뀐 흐름과 후속 정정 확인 | [연구 흐름](history.md) |
-| 다시 검토할 때 필요한 조건 확인 | [미해결 질문](open-questions.md) |
-| 용어와 평가 조건 구분 | [연구 용어](glossary.md) |
-| 파일 출처·검수 범위 확인 | [자료 목록](catalog/README.md), [묶음별 읽기 안내](reading-notes.md) |
+| Earlier attempts at a similar question | [Prior attempts by problem](prior-attempts.md) |
+| Titles and original numbers for records documented in detail | [Detailed record index](record-index.md) |
+| Topics covered by the remaining records | [One-line descriptions of 519 records](remaining-records-summary.md) |
+| Common experimental setup and revisions to cluster membership | [Records 643–773](gecos-0643-0773-summary.md) |
+| Results with more clusters and subsequent residual models | [Records 774–829](gecos-0774-0829-summary.md) |
+| Revised accuracy targets, conditional expert selection, and evaluation status | [Records 830–974](gecos-0830-0974-summary.md) |
+| R30 evaluation, TabICLv2 corrections, and input comparisons | [Records 975–1439](gecos-0975-1439-summary.md) |
+| Changes in research direction and subsequent corrections | [Research history](history.md) |
+| Conditions to check before revisiting an experiment | [Open questions](open-questions.md) |
+| Terminology and evaluation settings | [Glossary](glossary.md) |
+| File provenance and the extent of the review | [Source catalog](catalog/README.md) and [reading notes by batch](reading-notes.md) |
 
-## 정리된 범위
+## Archive coverage
 
-[PR #157](https://github.com/2026-fall-capstone-design/mobile-network-traffic-forecasting/pull/157)에서
-기존 1–642번의 정리와 게시를 마쳤습니다.
+The team finished organizing and publishing the index for original records 1–642 in [PR #157](https://github.com/2026-fall-capstone-design/mobile-network-traffic-forecasting/pull/157).
 
-| 원래 기록 번호 | 제공하는 내용 | 원번호 수 |
-| --- | --- | --- |
-| 1–114, 633, 635–642 | 기존 상세 기록과 출처·검수 링크 | 123 |
-| 115–632, 634 | 번호와 핵심 주제 한 줄 | 519 |
-| 기존 아카이브 합계 | 1–642, 번호 누락·중복 없음 | 642 |
+| Original record numbers | Coverage | Number of original records |
+| --- | --- | ---: |
+| 1–114, 633, 635–642 | Detailed records with links to sources and verification | 123 |
+| 115–632, 634 | Original number and a one-line topic description | 519 |
+| Total for records 1–642 | Each original number appears once across the two sets | 642 |
 
-추가로 [643–773번 GECOS 후속 연구 요약](gecos-0643-0773-summary.md)을 제공합니다.
-2026-10-17 작성 문서가 다룬 131개 기록에서 핵심 판단·결과·남은 과제를 추렸으며,
-개별 원기록의 전체 과정·결과를 게시하거나 독립 검증한 범위는 아닙니다.
-이어 [774–829번 핵심 요약](gecos-0774-0829-summary.md)은 2026-10-20 기준 문서가 다룬 56개 기록의
-K 확대 완료 결과·후속 개발·미완료 비교를 같은 요약 범위로 제공합니다.
-[830–974번 핵심 요약](gecos-0830-0974-summary.md)은 2026-10-23 09:47 기준 문서의 145개 기록에서
-정확도 목표 전환과 조건부 전문가 선택의 검증 개선, 아직 미완료인 최종 평가를 정리합니다.
-[975–1439번 핵심 요약](gecos-0975-1439-summary.md)은 공식 기록 465건에서 F01 평가 완료, R30 기준의
-예측 보정과 정확도 목표 검산, 목표 달성 이후의 군집·입력 비교를 추렸습니다.
+Four summaries cover the later research.
 
-상세 페이지는 155개이며, 원래 기록 번호 수와 다릅니다.
-하나의 원번호를 여러 페이지로 나누거나 여러 번호를 한 페이지에서 다룹니다.
-H번호는 아카이브 검수 묶음 번호입니다. 파일 이름의 숫자를 원번호로 대신 읽지 않습니다.
-주제 표를 작성한 것은 남은 원문의 전체 과정·결과를 검증했다는 뜻이 아닙니다.
+- [Records 643–773](gecos-0643-0773-summary.md) cover 131 entries in the October 17, 2026 report. The summary gives the main decisions, results, and outstanding questions. Verification of individual runs falls outside that summary.
+- [Records 774–829](gecos-0774-0829-summary.md) cover 56 entries as of October 20, 2026. They include the completed cluster-count comparison, subsequent development, and comparisons still in progress at that date.
+- [Records 830–974](gecos-0830-0974-summary.md) cover 145 entries as of October 23, 2026 at 09:47. They trace the change in accuracy targets and the validation gains from conditional expert selection. Final evaluation was pending at the time.
+- [Records 975–1439](gecos-0975-1439-summary.md) cover 465 official entries. They document the final F01 evaluation, R30 forecast correction, verification of the accuracy targets, and the subsequent cluster and input comparisons.
 
-## 새 실험을 설계하는 순서
+The 155 detailed pages can each cover one or more original records, and some records span several pages. An `H` number identifies an archive review batch. Use the index to look up original record numbers. For the 519 entries listed by topic, the index establishes what each entry covers. It does not verify the full experiment.
 
-1. 문제별 색인, 519개 주제 표, [643–773번](gecos-0643-0773-summary.md)·[774–829번](gecos-0774-0829-summary.md)·[830–974번](gecos-0830-0974-summary.md)·[975–1439번](gecos-0975-1439-summary.md) 후속 요약에서 비슷한 질문을 찾습니다.
-2. 상세 기록이 있으면 당시 입력·학습·선택·평가 조건, 실패·정정, 재사용 가능한 파일을 읽습니다.
-3. 이번 공통 기준과 다른 셀·타깃 경계·입력·정규화·마스크·집계·시드를 표시하고, 검증·평가 중복과 `independent_test=false`를 기록합니다.
-4. 바뀌는 질문과 조건을 [실험 기록 양식](../progress/README.md)에 적고 [결과 교환 형식](../experiment-results.md)을 맞춥니다.
+## Planning an experiment
 
-검색되지 않는다는 이유만으로 과거 시도가 없었다고 판단하지 않습니다.
-문헌 검토, 저장 결과 검산, 새 모델 실행, 결과 재인용은 각각 구분합니다.
+1. Look for the same question in the problem index, the 519 topic descriptions, and the later summaries for [643–773](gecos-0643-0773-summary.md), [774–829](gecos-0774-0829-summary.md), [830–974](gecos-0830-0974-summary.md), and [975–1439](gecos-0975-1439-summary.md).
+2. Where a detailed record exists, read the input, training, selection, and evaluation conditions. Check for failed runs, corrections, and files that can be reused.
+3. Document differences in cells, target boundaries, inputs, normalization, masks, aggregation, and seeds. Record the overlap between validation and evaluation and set `independent_test=false` for the common protocol.
+4. Describe the new question and what will change in the [experiment log](../progress/README.md). Save results in the [team exchange format](../experiment-results.md).
 
-## 근거와 이전 계획
+A search can miss earlier work. Check whether each source reports a literature review, a recalculation from saved outputs, a new model run, or a result cited from another record.
 
-자료 목록은 원본 경로·사본·해시·실제 읽은 범위를 연결합니다.
-48,149개 목록 항목과 16,326개 포함 고유 내용은 파일 조사 수치이며 연구 시도 수가 아닙니다.
-자세한 범위는 [조사 기록](verification/inventory-2026-10-08.md)에서 확인합니다.
+## Evidence and archive history
 
-[이전 정리 계획](../research-archive-plan.md)과 [Goal 프롬프트 이력](../research-archive-goal-prompt.md)은
-아카이브가 만들어진 과정을 설명합니다. 과거 문서의 ‘계속 진행’·‘후속 예정’ 표기는 당시 상태입니다.
-이번 문서 정비는 남은 519개 기록의 상세 정리를 다시 시작하는 작업이 아닙니다.
+The catalog links original paths, copies, hashes, and the material actually read. The inventory counted 48,149 entries and 16,326 distinct contents included in the archive. These are file inventory counts. [Inventory report](verification/inventory-2026-10-08.md)
+
+The [original archive plan](../research-archive-plan.md) and [historical goal prompts](../research-archive-goal-prompt.md) explain how the archive was assembled. References to work in progress or planned follow-ups describe the status at the time. The 519 topic entries retain the level of detail listed above.

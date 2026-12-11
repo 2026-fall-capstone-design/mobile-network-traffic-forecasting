@@ -1,54 +1,39 @@
-# GECOS 후속 연구 핵심 요약
+# GECOS research summary for records 643–773
 
-[연구기록 안내](README.md) · [다음 774–829번 요약](gecos-0774-0829-summary.md) · [기존 상세 기록](record-index.md) · [문제별 과거 시도](prior-attempts.md) · [공통 실험 규약](../research-protocol.md)
+[Research archive](README.md) · [Next summary, records 774–829](gecos-0774-0829-summary.md) · [Detailed record index](record-index.md) · [Prior attempts by problem](prior-attempts.md) · [Evaluation protocol](../research-protocol.md)
 
-> 이 요약은 당시 20/5/5 분할과 macro MAPE 등 출처의 조건·수치를 보존합니다. 현재 [공통 실험 규약 v1.2](../research-protocol.md)의 전체 30일 정규화·검증/평가 재사용·micro 우선 보고로 재평가한 결과가 아닙니다.
+The team's October 17, 2026 report introduced a common experiment for 900 cells and compared several ways to revise UPC cluster membership using TabICL. Some methods improved forecasts on small subsets. **At 900 cells, none had met the team's criterion for a meaningful gain over a strong baseline.** By record 773, training had started on a wider range of cluster counts. Final scores were pending.
 
-기록 643–773번을 다룬 2026년 10월 17일 작성 요약 문서에서 핵심 결과와 다음 과제를 정리했습니다.
-아래 수치와 완료 상태는 해당 문서의 보고 내용이며, 이번 게시에서 원기록 131개나 실험 결과를 독립적으로 재검증한 것은 아닙니다.
+The results below are those reported across 131 entries at the time. The original experiments used a 20/5/5-day split and reported macro MAPE. The later v1.2 protocol uses scaling over 30 days, overlapping validation and evaluation windows, and micro MAPE as its primary score. [Current evaluation protocol](../research-protocol.md)
 
-900셀 공통 실험 기반을 마련하고, TabICL을 이용한 군집 소속 수정과 여러 후속 방법을 비교했습니다.
-작은 표본에서는 개선이 있었지만, **900셀에서 강한 비교군보다 실질적으로 우수한 신규 방법은 아직 확보하지 못했습니다.**
-최신 기록인 773번에서는 군집 수 확장 실험을 준비하고 실제 학습에 연결했으며, 문서 작성 시점의 최종 성능 결과는 미완료 상태입니다.
+## Main results
 
-이후 진행은 [774–829번 후속 요약](gecos-0774-0829-summary.md)에서 확인합니다.
-773번에서 준비한 K 확장의 완료 결과와 AR·공유 잔차 후속 실험, D62의 미완료 상태를 연결했습니다.
-
-## 핵심 결과
-
-| 핵심 기록 | 주요 내용과 결론 |
+| Records | Experiment and finding |
 | --- | --- |
-| 644–654 | **Chronos2 기반 참고 검색·전이 검토.** UPC를 이용한 참고 선택이 정해 둔 기준을 일관되게 충족하지 못해, 해당 정확도 개선을 중심 주장으로 채택하지 않았습니다. |
-| 683·691–707 | **자료 복원과 공통 실험 기반 확보.** 원본 34,104개를 복원하고 해시 검사를 통과했습니다. 900셀·10분 간격·학습/검증/평가 20/5/5일 기준을 확정했습니다. 논문·제공 코드·공통 재구성 모델 사이의 차이는 남아 있어 정확한 저자 재현과 구분합니다. |
-| 708·737 | **900셀 본실험 완료.** 세 시드의 평가 MAPE 평균은 U20 22.99%, U14 34.24%, T1 25.83%, T2 27.44%였습니다. Tab 소속 수정은 U14보다 개선됐지만 U20을 넘지 못했습니다. 시드 변동이 컸고, 별도 검증 구간에서도 U20이 네 비교군 중 가장 좋았습니다. |
-| 712·723–730·745·757 | **32셀에서의 개선과 한계.** 공동 소속 학습·재소속·교환 등에서 개선을 관찰했습니다. 그러나 단일풀과 군집 크기를 맞춘 무작위 대조가 개선의 상당 부분을 설명했고, 강한 비교군 대비 추가 이득은 채택 기준에 미달했습니다. |
-| 714·720·736·742·750–766 | **소속 선택 점수와 실제 재학습 성능의 불일치.** 대리모델 자체의 예측오차가 낮아져도 최종 RCTL의 소속별 성능 순위를 충분히 맞히지는 못했습니다. 고정 예측으로 판단한 손익이 실제 재학습 후 뒤집힌 사례도 있어, 소속과 학습 상태·이력을 함께 고려할 필요가 있습니다. |
-| 767·770·772 | **900셀 재소속 C9의 개선 기준 미충족.** 한 시드의 개발 검증 MAPE는 C9 10.0551%, U20 10.0537%, 크기 대응 무작위 10.0214%였습니다. C9는 두 비교군을 넘지 못했습니다. 저장 예측의 사후 선택 분석도 새 소속을 재학습했을 때의 성능 상한으로 해석할 수 없습니다. |
-| 731·738·773 | **군집 수 확장 실험 진행.** K=2·4·8에서 기존 방법, 관계 점수 정규화, 크기 대응 무작위를 비교하도록 54개 설정과 신규 학습 288개 계획을 확정했습니다. 준비·검산과 실행 연결까지 확인됐으며, 최종 비교 결과는 아직 없습니다. |
+| 644–654 | **Reference selection and transfer with Chronos2.** Selecting reference series with UPC did not consistently meet the predefined criteria, so the team dropped this approach as its main accuracy claim. |
+| 683 and 691–707 | **Data recovery and common setup.** The team recovered 34,104 source files and verified their hashes. It fixed the 900-cell, ten-minute setup with 20 days for training, five for validation, and five for evaluation. Differences remained between the paper, the supplied code, and the team's reconstruction. |
+| 708 and 737 | **900-cell comparison.** Mean evaluation MAPE across three seeds was 22.99% for U20, 34.24% for U14, 25.83% for T1, and 27.44% for T2. Revising U14 membership with TabICL improved on U14. U20 had the lowest error among the four, including on a separate validation interval. Scores varied substantially by seed. |
+| 712, 723–730, 745, and 757 | **32-cell comparisons.** Joint membership learning, reassignment, and swaps produced gains. A single pooled model and random groups matched by size explained much of the improvement. The incremental gain over strong controls fell below the adoption threshold. |
+| 714, 720, 736, 742, and 750–766 | **Membership scores versus performance after retraining.** A surrogate with lower forecast error often ranked candidate groupings differently from the final RCTL. Some gains estimated from frozen predictions became losses after retraining. Both the grouping and the model's training history affected the outcome. |
+| 767, 770, and 772 | **C9 reassignment at 900 cells.** Development validation MAPE for one seed was 10.0551% for C9, 10.0537% for U20, and 10.0214% for size-matched random groups. Both controls had lower error than C9. Selecting among saved predictions after the fact does not establish an upper bound for retraining with new memberships. |
+| 731, 738, and 773 | **Increasing the cluster count.** The team specified 54 configurations and 288 new training runs to compare the existing method, normalized relation scores, and size-matched random groups at K = 2, 4, and 8. It checked the setup and started training. Final comparisons appear in the [next summary](gecos-0774-0829-summary.md), alongside the autoregressive and shared-residual follow-ups and the status of the unfinished D62 comparison. |
 
-UPC는 시간 패턴으로 초기 군집 소속을 정하는 절차이고, RCTL은 군집 구성원의 자료를 모아 학습하는 예측기입니다.
-U20·U14는 각각 처음 20일·14일로 만든 UPC 소속이며, T1·T2는 U14를 Tab 관계로 수정한 소속입니다. K는 군집 수입니다.
+UPC assigns cells to initial clusters using temporal patterns. RCTL is the forecaster trained on data pooled within each cluster. U20 and U14 use UPC assignments derived from the first 20 and 14 days, respectively. T1 and T2 revise U14 using TabICL relation scores. K denotes the number of clusters.
 
-MAPE는 원시 양수 목표의 셀별 백분율 오차를 셀마다 같은 비중으로 평균한 값입니다.
-708은 세 시드 53·54·55의 26–30일 평가이고, C9는 seed53의 21–25일 개발 검증입니다.
-**평가 기간과 시드 수가 다른 두 결과의 수치를 직접 비교하지 않습니다.**
-과거 노출 감사에서 Milan 자료와 기존 학습·예측의 중첩이 확인되어, 21–30일을 미노출 최종 확인 자료로 선언할 수 없습니다.
+The MAPE reported here averages percentage errors over positive targets in the original units within each cell, then weights cells equally. Record 708 evaluated days 26–30 using seeds 53, 54, and 55. The C9 results use seed 53 on development validation days 21–25. The windows and seed counts differ. An exposure audit found overlap between the Milan data and earlier training or predictions, so days 21–30 had already been seen during development.
 
-## 다음 확인 과제
+## Questions at the end of this period
 
-후속 연구의 핵심 질문은 **군집 수를 늘렸을 때 예측이 좋아지는지, 같은 군집 수와 크기에서도 Tab이 단순한 대조보다 좋은 소속을 선택하는지**입니다.
+The team wanted to know whether more clusters improve forecasting and whether TabICL selects better groups than simple controls at the same cluster count and sizes.
 
-- K 확장 실험을 완료하고, 같은 K·크기의 대조군 대비 추가 효과를 확인합니다.
-- 과거에 노출된 Milan 평가 구간과 별도로 확인 자료를 확정합니다. Abilene은 후보지만 최종 확인 설정의 검증은 남아 있습니다.
-- 자료의 시간·셀 간 의존성을 반영하는 통계 절차를 검증합니다. 문서상 최종 채택에는 U20과 강한 비교군 대비 상대 MAPE 3% 이상 개선뿐 아니라, 다중 시드·별도 자료 재확인·MAE·비용 조건도 요구됩니다.
+- Complete the cluster-count experiment and compare each method with controls matched for K and group size.
+- Choose confirmation data separate from the previously used Milan window. Abilene was a candidate, and its evaluation setup still needed verification.
+- Validate statistical procedures that account for dependence across time and cells. Adoption required at least a 3% relative MAPE improvement over U20 and strong controls, plus checks across seeds, confirmation on separate data, and the MAE and cost criteria.
 
-위 과제와 채택 조건은 출처 문서에 기록된 후속 연구의 상태입니다. 팀의 새 실험은 [공통 실험 규약](../research-protocol.md)과 [실험 기록 양식](../progress/README.md)에 조건을 명시합니다.
+These were the source report's criteria and next steps. New team experiments document their conditions in the [evaluation protocol](../research-protocol.md) and [experiment log](../progress/README.md).
 
-## 출처와 범위
+## Source and coverage
 
-- 출처: `GECOS_연구기록_643_773_요약_20261017-1e284871d99c4ae481dfc694a6e00821.docx`
-- 문서 작성일: 2026년 10월 17일. 대상 기록의 주된 작업 기간: 2026년 10월 11–16일.
-- 원본 SHA-256: `955a51e71c1a525dfffe17caf9c10b507cdf04727ca44dfe884fa663480564e6`
+The source is the team's Word report *GECOS research records 643–773*, dated October 17, 2026. Most of the work took place October 11–16. The document ID is `1e284871d99c4ae481dfc694a6e00821` and its SHA-256 is `955a51e71c1a525dfffe17caf9c10b507cdf04727ca44dfe884fa663480564e6`. The [original source citation](https://github.com/2026-fall-capstone-design/mobile-network-traffic-forecasting/blob/03d438d3c18c90ae9961e9684aa5b82f5d4c49e4/docs/research/gecos-0643-0773-summary.md#L47-L54) preserves the exact filename.
 
-출처 문서의 본문과 번호별 요약 131개를 읽고 핵심만 옮겼습니다. 원본 DOCX·개별 원기록·실행 파일은 이 요약에 포함하지 않습니다.
-기존 [1–642번 아카이브의 정리 범위](README.md#정리된-범위)와 별도로 제공하는 후속 요약입니다.
+The archive review covered the source narrative and all 131 numbered summaries. It reports the key findings without publishing the original Word file, individual internal records, or executables. The review did not independently rerun the experiments. [Coverage of the earlier archive, records 1–642](README.md#archive-coverage)

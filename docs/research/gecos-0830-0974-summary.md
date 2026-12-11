@@ -1,53 +1,35 @@
-# GECOS 후속 연구 핵심 요약 830–974
+# GECOS research summary for records 830–974
 
-[연구기록 안내](README.md) · [이전 774–829번 요약](gecos-0774-0829-summary.md) · [다음 975–1439번 요약](gecos-0975-1439-summary.md) · [공통 실험 규약](../research-protocol.md)
+[Research archive](README.md) · [Records 774–829](gecos-0774-0829-summary.md) · [Records 975–1439](gecos-0975-1439-summary.md) · [Evaluation protocol](../research-protocol.md)
 
-> 이 요약은 당시 20/5/5 분할과 macro MAPE 등 출처의 조건·수치를 보존합니다. 현재 [공통 실험 규약 v1.2](../research-protocol.md)의 전체 30일 정규화·검증/평가 재사용·micro 우선 보고로 재평가한 결과가 아닙니다.
+**Using TabICLv2 quantiles to select an RCTL expert improved validation forecasts across 900 cells.** Relative to averaging three UPC seed forecasts, MAPE fell from **10.0246% to 9.7675%** and MAE from **31.4593 to 30.8084**. At the source report's cutoff, October 23, 2026 at 09:47, the candidate was fixed and final evaluation was in progress. [Completed evaluation in record 975](gecos-0975-1439-summary.md)
 
-830–974번의 공식 기록 145건을 다룬 스페이스 Word 문서에서 핵심 결과와 남은 과제를 추렸습니다.
-아래 수치와 완료 상태는 **2026년 10월 23일 09:47 기준** 문서의 보고 내용이며, 이번 게시에서 개별 원기록이나 실험 결과를 독립적으로 재검증한 것은 아닙니다.
+The source covers 145 official records. Its scores use the historical 20/5/5-day split and macro MAPE. The later v1.2 protocol uses a full-month scaler, overlapping validation and evaluation windows, and micro MAPE as the primary score. [Current protocol](../research-protocol.md)
 
-이번 핵심 성과는 **Tab 분위수로 군집 RCTL 전문가를 선택해 900셀 검증 성능을 개선한 것**입니다.
-UPC의 세 시드 예측평균 대비 MAPE가 **10.0246% → 9.7675%**, MAE가 **31.4593 → 30.8084**로 낮아졌습니다.
-문서 기준 시점에는 고정한 후보의 최종 평가가 진행 중이어서 전체 목표 달성은 미확정입니다.
+## Main results
 
-## 핵심 결과
-
-| 핵심 기록 | 주요 내용과 결론 |
+| Records | Experiment and finding |
 | --- | --- |
-| 830–859 | **재학습 성능을 대신 추정하는 방법의 한계 확인.** 앞서 미완료였던 D62는 전체 학습 상태 외삽의 충실도 검사를 통과하지 못했습니다. 잔차 공유·대리 소속 선택·합성 지원에서도 대리 목적의 개선이 실제 RCTL 성능으로 이어지지 않는 사례를 확인했습니다. |
-| 860–936 | **표현·조건화·학습 변경과 재현성 점검.** 당시 개발한 AR·잔차 결합은 AR 단독보다 좋아도 강한 plain RCTL을 일관되게 넘지 못했습니다. 일부 작은 개선은 같은 시드·명세의 새 실행에서 방향이 바뀌어, 단발성 결과의 안정성이 부족했습니다. |
-| 937–955 | **32셀 대표성과 작은 군집의 학습 노출 문제 확인.** 평가 대상을 32셀로 줄이면 일부 비교 순위가 반전했습니다. 작은 군집의 학습량을 늘린 진단에서는 큰 오차 차이가 줄었지만 공통 학습 조건의 성과는 아닙니다. 이후 900셀 공통 학습 경로 C42의 UPC 대비 상대 MAPE 개선은 0.2532%에 그쳤습니다. |
-| 956 | **연구 목표를 900셀 예측 정확도 개선으로 전환.** 논문 신규성 중심 목표와 전체 연구 비용 상한을 폐기했습니다. UPC·Tab 활용은 수정할 수 있으나 RCTL의 고정 구조·공통 훈련 조건과 군집화의 실질적 결합은 유지합니다. 이전의 신규성·3%·비용 2배 조건은 당시 판단 이력으로 구분합니다. |
-| 957–966 | **앙상블과 Tab 내부 추론 강화만으로는 UPC를 넘지 못함.** 저장 모델 앙상블과 Tab 추론 구성원 1→8 확대를 실행하고 후속 RCTL 18개 학습을 완료했습니다. 그러나 검증에서는 같은 방식으로 예측을 평균한 UPC 기준보다 좋지 않았습니다. |
-| 967–971·973 | **Tab 조건부 전문가 선택에서 실제 검증 개선 확인.** 분위수 기반 선택의 MAPE는 9.7675%로, UPC 예측평균 대비 보고된 상대 개선은 2.5646%였습니다. 셀별 집계에서는 900셀 중 887셀, 일별 집계에서는 검증 5일 모두에서 개선됐습니다. |
-| 972·974 | **후보를 고정하고 최종 평가 진행.** 검증 최우수 후보를 고정해 F01 평가를 시작했으나 문서 기준 시점에는 완료 기록이 없습니다. 분위수와 위험의 평균 순서에 따른 선택 차이는 확인했지만, 실제 성능 영향은 아직 대조하지 않았습니다. |
+| 830–859 | **Estimating performance after retraining.** D62 failed its fidelity check for extrapolating the full training state. Residual sharing, surrogate membership selection, and synthetic support all produced cases where a better surrogate objective did not improve the final RCTL. |
+| 860–936 | **Representations, conditioning, training changes, and repeatability.** The autoregressive and residual combination improved on autoregression alone, but did not consistently outperform a strong plain RCTL. Some small improvements reversed in a fresh run with the same seed and specification. |
+| 937–955 | **Subset selection and training exposure.** Restricting evaluation to 32 cells reversed some rankings. Giving small clusters more training reduced a large error gap in a diagnostic run. Under common training conditions at 900 cells, C42 improved MAPE over UPC by only 0.2532% in relative terms. |
+| 956 | **Revised research objective.** The team made 900-cell forecast accuracy the objective and dropped the previous novelty and overall cost requirements. It kept the fixed RCTL architecture, common training conditions, and use of clustering. The exact roles of UPC and TabICLv2 could change. The earlier novelty, 3% improvement, and twofold cost criteria belong to the previous stage. |
+| 957–966 | **Ensembles and more TabICLv2 inference members.** The team ensembled saved models, increased TabICLv2 inference members from 1 to 8, and trained 18 downstream RCTL models. The UPC baseline with the same forecast averaging still had lower validation error. |
+| 967–971 and 973 | **Conditional expert selection.** Quantile-based selection reached 9.7675% validation MAPE, a reported 2.5646% relative improvement over averaging the UPC forecasts. It improved on the baseline in 887 of 900 cells and on all five validation days. |
+| 972 and 974 | **Freezing the candidate for final evaluation.** The team locked the best validation candidate and started F01 evaluation. Changing the order of averaging quantiles and risk changed expert choices. The effect on forecast accuracy was still untested at this point. |
 
-최종 후보는 **UPC K2의 두 전문가와 Tab K4의 네 전문가**를 사용합니다.
-각 전문가는 세 시드의 예측평균이므로 실제 RCTL 모델은 18개입니다.
-Tab은 과거 q16 특징으로 셀·시점별 전문가를 선택하고, 최종 예측값은 기존 q8 입력과 고정 구조를 유지한 RCTL이 생성합니다.
+The candidate used two experts from UPC K2 and four from Tab K4. Each expert averaged predictions from three seeds, for 18 fitted RCTL models. TabICLv2 used historical q16 features to select an expert for each cell and timestamp. RCTL produced the final forecast using its fixed architecture and q8 input.
 
-## 평가와 남은 과제
+## Evaluation and remaining work
 
-공통 자료는 Milan900이며 학습은 11월 1–20일, 검증은 21–25일, 기노출 평가는 26–30일입니다.
-MAPE는 원시 양수 목표의 셀별 백분율 오차를 셀마다 같은 비중으로 평균한 값입니다.
-수치와 남은 과제는 다음 기준으로 읽어야 합니다.
+All runs used Milan900, with November 1–20 for training, November 21–25 for validation, and November 26–30 for the previously seen evaluation window. Macro MAPE averages percentage errors on positive original-scale targets per cell and weights eligible cells equally.
 
-- **검증과 평가를 구분합니다.** 9.7675%는 11월 21–25일 검증값으로, 26–30일 평가 기준 22.9913%와 직접 비교한 개선율이 아닙니다.
-- **현재 목표 달성은 최종 평가로 확인해야 합니다.** 문서상 조건은 재구현 기준 대비 평가 MAPE 상대 5% 이상 감소와 별도 절대 목표 9.5% 충족입니다.
-- **앙상블 효과와 추가 선택 효과를 구분합니다.** 최종 평가에서도 개별 시드 오차 평균 기준뿐 아니라 UPC의 시드 예측평균 기준인 21.3329%를 함께 제시해야 합니다. 21.3329%는 출처 문서의 별도 읽기 전용 검산에 보고된 보충값입니다.
+- **Validation and evaluation.** The 9.7675% figure applies to November 21–25. The baseline of 22.9913% applies to November 26–30. Use a baseline from the same window when calculating improvement.
+- **Accuracy targets.** The revised objective required at least a 5% relative reduction in evaluation MAPE from the reimplemented baseline and a separate absolute target of 9.5%.
+- **Averaging and expert selection.** Report the mean of the individual seed errors as well as the score obtained by averaging the UPC forecasts before evaluation. The source report's separate read-only check gave 21.3329% for the latter.
 
-다음 확인 과제는 **F01 평가 완료 결과와 두 목표의 충족 여부를 확인하고, 974번의 위험 집계 방식 차이가 실제 선택·성능에 미치는 영향을 대조하는 것**입니다.
-현재 성과는 공통 재구현 기준에서의 개선이며, 원 논문과 정확히 같은 실험을 재현했다고 확정한 결과는 아닙니다.
-위 목표와 남은 과제는 956번 이후 해당 연구의 계약과 문서 기준 시점의 상태를 요약한 것입니다.
-팀의 새 실험은 [공통 실험 규약](../research-protocol.md)과 [실험 기록 양식](../progress/README.md)에 조건을 명시합니다.
+At the reporting cutoff, the team still needed to check both targets on the completed F01 evaluation and test the risk-aggregation variants in record 974. Gains reported here are relative to the common reimplementation. They do not establish exact reproduction of the original paper. [Subsequent results](gecos-0975-1439-summary.md) · [Experiment log](../progress/README.md)
 
-## 출처와 범위
+## Source and coverage
 
-- 출처: [GECOS 후속연구 스페이스의 다운로드 문서](https://chatgpt.com/space/page_6acd8cd2639081919d26fd43ad286533) 중 **GECOS 연구기록 830번부터 974번까지 요약**(Word).
-- 문서 자료 고정 시각: 2026년 10월 23일 09시 47분. 대상: 공식 연구기록 830–974번, 145건.
-- 원본 SHA-256: `53529a1dc66e9d0ea4e399bb749ef6d8dbad821f1ff047335f3bcf0c9a4bc474`
-
-제공 문서의 본문과 번호별 요약 145개를 읽고 핵심만 옮겼습니다. 개별 원기록의 전체 과정·결과와 실행 파일은 포함하지 않습니다.
-이전 진행은 [774–829번 요약](gecos-0774-0829-summary.md), 기존 아카이브의 정리 범위는 [연구기록 안내](README.md#정리된-범위)에서 확인합니다.
-F01 평가 완료 이후의 흐름은 [975–1439번 요약](gecos-0975-1439-summary.md)에서 확인합니다.
+The team reviewed the full Word report *GECOS research records 830–974* and its 145 numbered summaries. Its SHA-256 is `53529a1dc66e9d0ea4e399bb749ef6d8dbad821f1ff047335f3bcf0c9a4bc474`. This page reports the source's findings without publishing the individual internal records or executables. [Download page for the source report](https://chatgpt.com/space/page_6acd8cd2639081919d26fd43ad286533) · [Earlier archive coverage](README.md#archive-coverage)
