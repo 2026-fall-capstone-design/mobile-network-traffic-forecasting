@@ -15,7 +15,7 @@ The default Milan experiment includes the final hybrid from record 1426, the GEC
 
 ## Run locally
 
-Set up the [project environment](../README.md), then run this command from the repository root.
+From the repository root, use uv to start the server with the project's [pinned Python version](../.python-version).
 
 ```bash
 uv run --locked python -m http.server 8000 --bind 127.0.0.1 --directory web
