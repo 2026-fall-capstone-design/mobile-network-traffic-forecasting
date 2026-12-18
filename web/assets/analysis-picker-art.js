@@ -53,23 +53,27 @@
     `<rect class="apa-paper apa-edge" x="${x}" y="${y}" width="${w}" height="17" rx="2"/>
      <text class="apa-flow-label apa-flow-quiet" x="${x + w / 2}" y="${y + 11.7}" text-anchor="middle">${label}</text>${accent ? `<circle class="apa-target" cx="${x + w - 5}" cy="${y + 4}" r="1.4"/>` : ""}`;
 
+  // The menu shows the forecasting concept; Fig. 5 gives the full blend.
   const hybrid = scene("hybrid", `
-    <path class="apa-guide" d="M21 36h246M21 62h246M21 88h246M21 116h246"/>
-    <path class="apa-ink apa-hybrid-source" pathLength="1" d="M144 30v5H65v8m79-8h45v8"/>
-    <path class="apa-echo apa-hybrid-route" pathLength="1" d="M189 60v6h-61v7m61-7v7m0-7h55v7"/>
-    <path class="apa-ink apa-hybrid-weighted" pathLength="1" d="M65 60v37m63-7v4H65v3M108 105.5h26v14h36v-5m-36 5h100v-5"/>
-    <path class="apa-echo apa-hybrid-route apa-hybrid-route-alt" pathLength="1" d="M189 90v4h-19v3m74-7v4h-10v3"/>
-    <path class="apa-ink" d="M170 114v13h32m32-13v13h-32v4"/>
-    ${flowNode(93, 13, 102, "4 RCTL FORECASTS")}
-    ${flowNode(22, 43, 86, "WEIGHTED MEAN")}
-    ${flowNode(146, 43, 86, "EQUAL MEAN")}
-    ${flowNode(104, 73, 48, "SHORT")}
-    ${flowNode(162, 73, 54, "LONG 7")}
-    ${flowNode(220, 73, 48, "LONG 0")}
-    ${flowNode(22, 97, 86, "SHARED BLEND")}
-    ${flowNode(144, 97, 52, "BRANCH 7")}
-    ${flowNode(208, 97, 52, "BRANCH 0")}
-    ${flowNode(142, 131, 120, "BLEND − FIXED OFFSET", true)}
+    <path class="apa-guide" d="M21 48h246M21 116h246"/>
+    <rect class="apa-paper apa-edge" x="24" y="56" width="56" height="44" rx="3"/>
+    <rect class="apa-paper apa-edge" x="116" y="56" width="56" height="44" rx="3"/>
+    <rect class="apa-paper apa-edge" x="208" y="56" width="56" height="44" rx="3"/>
+    <path class="apa-ink apa-hybrid-source" pathLength="1"
+      d="M37 68h30M37 75h26M37 82h30M37 89h26"/>
+    <path class="apa-rule" d="M87 78h22m-5-4 5 4-5 4M179 78h22m-5-4 5 4-5 4"/>
+    <path class="apa-grid" d="M129 70h30m-30 8h30m-30 8h30"/>
+    <path class="apa-echo apa-hybrid-route" pathLength="1"
+      d="M129 85l8-6 7 1 8-10 7 2"/>
+    <circle class="apa-target" cx="152" cy="70" r="2"/>
+    <path class="apa-grid" d="M221 78h30m-15-12v24"/>
+    <path class="apa-target apa-hybrid-final" d="${diamond(236,78,6,6)}"/>
+    <text class="apa-flow-label" x="52" y="124" text-anchor="middle">4 RCTL</text>
+    <text class="apa-flow-label apa-flow-quiet" x="52" y="136" text-anchor="middle">FORECASTS</text>
+    <text class="apa-flow-label" x="144" y="124" text-anchor="middle">TABICLv2</text>
+    <text class="apa-flow-label apa-flow-quiet" x="144" y="136" text-anchor="middle">CORRECTION</text>
+    <text class="apa-flow-label" x="236" y="124" text-anchor="middle">FINAL</text>
+    <text class="apa-flow-label apa-flow-quiet" x="236" y="136" text-anchor="middle">FORECAST</text>
     `);
 
   // Persistence copies the immediately previous observation without rescaling it.
@@ -137,7 +141,7 @@
     model: Object.freeze({
       "gecos-rctl-tabicl-hybrid": Object.freeze({
         eyebrow: "Research model",
-        description: "Four cell groupings produce four RCTL forecasts per cell. Their simple mean is the reference for one short-context and two long-context TabICLv2 corrections. The weighted mean and short correction form a shared forecast. Each long correction creates a separate branch from it. The final forecast blends those branches and subtracts a fixed offset.",
+        description: "The hybrid blends four RCTL forecasts with short- and long-context TabICLv2 corrections to predict traffic ten minutes ahead.",
         svg: hybrid,
       }),
       "gecos-rctl-baseline-ensemble": Object.freeze({
