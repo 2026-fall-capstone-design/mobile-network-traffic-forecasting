@@ -48,27 +48,28 @@
     <path class="apa-echo apa-demo-play apa-demo-answer" pathLength="1" d="M175 87q8 12 16 0l9-14q8-12 16 0l8 14q8 12 17 0"/>
     <path class="apa-grid" d="M32 46l8 8m-8 0 8-8m208 64 8 8m-8 0 8-8"/>`);
 
-  // Four cluster configurations feed a mean correction and a separate weighted RCTL path.
-  // The two correction paths use different TabICLv2 context sizes; these are not measured values.
+  // Keep the picker diagram compact while showing the actual order of the blends.
+  const flowNode = (x, y, w, label, accent = false) =>
+    `<rect class="apa-paper apa-edge" x="${x}" y="${y}" width="${w}" height="17" rx="2"/>
+     <text class="apa-flow-label apa-flow-quiet" x="${x + w / 2}" y="${y + 11.7}" text-anchor="middle">${label}</text>${accent ? `<circle class="apa-target" cx="${x + w - 5}" cy="${y + 4}" r="1.4"/>` : ""}`;
+
   const hybrid = scene("hybrid", `
-    <path class="apa-guide" d="M20 41h248M20 78h248M20 118h248"/>
-    <text class="apa-flow-label" x="24" y="27">4 RCTL</text>
-    <text class="apa-flow-label" x="130" y="27">TABICLv2</text>
-    <text class="apa-flow-label" x="222" y="27">FINAL</text>
-    <path class="apa-grid" d="M46 49h18l22 29m-40-12h18l22 12m-40 5h18l22-5m-40 22h18l22-22"/>
-    <path class="apa-ink apa-hybrid-source" pathLength="1" d="M46 49h18l22 29m-40-12h18l22 12m-40 5h18l22-5m-40 22h18l22-22"/>
-    <path class="apa-ink" d="M23 49h19m-19 17h19m-19 17h19m-19 17h19"/>
-    <circle class="apa-paper apa-edge" cx="88" cy="78" r="4"/>
-    <path class="apa-grid" d="M92 78h12q8 0 8-10v-6q0-8 8-8h76l23 24
-      M92 78h12q8 0 8 8v5q0 8 8 8h76l23-21
-      M41 49v58q0 15 15 15h137q13 0 17-14l9-30"/>
-    <path class="apa-echo apa-hybrid-route" pathLength="1" d="M92 78h12q8 0 8-10v-6q0-8 8-8h76l23 24"/>
-    <path class="apa-echo apa-hybrid-route apa-hybrid-route-alt" pathLength="1" d="M92 78h12q8 0 8 8v5q0 8 8 8h76l23-21"/>
-    <path class="apa-ink apa-hybrid-weighted" pathLength="1" d="M41 49v58q0 15 15 15h137q13 0 17-14l9-30"/>
-    <text class="apa-flow-label apa-flow-quiet" x="121" y="143">WEIGHTED RCTL</text>
-    <path class="apa-paper apa-edge" d="M219 61h43v34h-43z"/>
-    <path class="apa-target apa-hybrid-final" d="M229 78l8-8 8 8-8 8z"/>
-    <path class="apa-rule" d="M251 75h7m-7 6h7"/>
+    <path class="apa-guide" d="M21 36h246M21 62h246M21 88h246M21 116h246"/>
+    <path class="apa-ink apa-hybrid-source" pathLength="1" d="M144 30v5H65v8m79-8h45v8"/>
+    <path class="apa-echo apa-hybrid-route" pathLength="1" d="M189 60v6h-61v7m61-7v7m0-7h55v7"/>
+    <path class="apa-ink apa-hybrid-weighted" pathLength="1" d="M65 60v37m63-7v4H65v3M108 105.5h26v14h36v-5m-36 5h100v-5"/>
+    <path class="apa-echo apa-hybrid-route apa-hybrid-route-alt" pathLength="1" d="M189 90v4h-19v3m74-7v4h-10v3"/>
+    <path class="apa-ink" d="M170 114v13h32m32-13v13h-32v4"/>
+    ${flowNode(93, 13, 102, "4 RCTL FORECASTS")}
+    ${flowNode(22, 43, 86, "WEIGHTED MEAN")}
+    ${flowNode(146, 43, 86, "EQUAL MEAN")}
+    ${flowNode(104, 73, 48, "SHORT")}
+    ${flowNode(162, 73, 54, "LONG 7")}
+    ${flowNode(220, 73, 48, "LONG 0")}
+    ${flowNode(22, 97, 86, "SHARED BLEND")}
+    ${flowNode(144, 97, 52, "BRANCH 7")}
+    ${flowNode(208, 97, 52, "BRANCH 0")}
+    ${flowNode(142, 131, 120, "BLEND − FIXED OFFSET", true)}
     `);
 
   // Persistence copies the immediately previous observation without rescaling it.
@@ -97,12 +98,18 @@
     <circle class="apa-target apa-seasonal-match" cx="228" cy="62" r="3.6"/>`);
 
   const baseline = scene("baseline", `
-    <text class="apa-flow-label" x="35" y="37">UPC GROUPS</text>
-    <path class="apa-ink" d="M44 64h42l23 21h29M44 106h42l23-21"/>
-    <circle class="apa-mark" cx="44" cy="64" r="6"/><circle class="apa-mark" cx="44" cy="106" r="6"/>
-    <path class="apa-echo" d="M140 85h15l16-20h30M140 85h61M140 85h15l16 20h30"/>
-    <path class="apa-ink" d="M201 65l30 20-30 20m0-20h30"/>
-    <text class="apa-flow-label" x="151" y="133">3 RUNS · MEAN</text>`);
+    <text class="apa-flow-label" x="74" y="34" text-anchor="middle">TWO UPC GROUPS</text>
+    <path class="apa-guide" d="M22 77h245M22 125h245"/>
+    ${flowNode(27, 51, 94, "GROUP A · RCTL")}
+    ${flowNode(27, 88, 94, "GROUP B · RCTL")}
+    <path class="apa-ink" d="M121 59.5h30v17.5m-5-5 5 5 5-5"/>
+    <path class="apa-grid" stroke-dasharray="3 2" d="M121 96.5h30V77"/>
+    <text class="apa-flow-label apa-flow-quiet" x="151" y="111" text-anchor="middle">USE CELL’S</text>
+    <text class="apa-flow-label apa-flow-quiet" x="151" y="122" text-anchor="middle">GROUP ONLY</text>
+    <path class="apa-echo" d="M151 77h14l12-16h22m-34 16h34m-34 0 12 16h22"/>
+    <path class="apa-ink" d="M199 61l15 16-15 16m0-16h15m0 0h13m-5-5 5 5-5 5"/>
+    <circle class="apa-target" cx="232" cy="77" r="3"/>
+    <text class="apa-flow-label apa-flow-quiet" x="224" y="49" text-anchor="middle">3-SEED MEAN</text>`);
 
   const standalone = scene("standalone", `
     <text class="apa-flow-label" x="28" y="36">25 FEATURES</text>
@@ -130,7 +137,7 @@
     model: Object.freeze({
       "gecos-rctl-tabicl-hybrid": Object.freeze({
         eyebrow: "Research model",
-        description: "TabICLv2 uses past observed-to-forecast ratios to correct the mean of four RCTL forecasts in two ways. The final model blends both corrections with a separate weighted average of the four forecasts, then subtracts a fixed amount.",
+        description: "Four cell groupings produce four RCTL forecasts per cell. Their simple mean is the reference for one short-context and two long-context TabICLv2 corrections. The weighted mean and short correction form a shared forecast. Each long correction creates a separate branch from it. The final forecast blends those branches and subtracts a fixed offset.",
         svg: hybrid,
       }),
       "gecos-rctl-baseline-ensemble": Object.freeze({
