@@ -160,7 +160,7 @@
           <div class="method-model">
             <p><strong>GECOS baseline.</strong> UPC groups cells by when their traffic peaks. A separate RCTL model forecasts traffic in each of the two groups. We trained this setup three times and averaged the three forecasts for each cell and timestamp.</p>
             <p><strong>Standalone TabICLv2.</strong> Direct cell-wise forecasting uses relative log scaling and 25 input features. The displayed forecast averages three seeds (53, 54, 55).</p>
-            <p><strong>Final hybrid.</strong> Four ways of grouping cells give four RCTL forecasts per cell. TabICLv2 uses past ratios of observed to forecast traffic to produce two corrections. The hybrid combines these with a weighted average of the four forecasts and subtracts a fixed offset.</p>
+            <p><strong>Final hybrid.</strong> Four cell groupings yield four RCTL forecasts per cell. Their simple mean is the reference for three TabICLv2 corrections. The short-context correction blends with the weighted mean to form a shared forecast. Two long-context corrections each update that shared forecast in a separate branch. The hybrid blends the branches and subtracts a fixed offset.</p>
           </div>
           <a href="#record-section">Data and evaluation
             <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M4 4l8 8m-6 0h6V6"/></svg>
