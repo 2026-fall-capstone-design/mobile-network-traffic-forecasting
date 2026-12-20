@@ -37,7 +37,7 @@ All three models use Telecom Italia observations from November 2013. Training us
 | [Standalone TabICLv2](web/data/research/gecos-r30-1426/standalone/comparison.json) | 9.4004% | 28.2197 | 9.4039% | 28.2139 |
 | [GECOS–TabICLv2 hybrid](web/data/research/gecos-r30-1426/metrics.json) | **8.9497%** | **27.8014** | **8.9540%** | **27.7958** |
 
-**GECOS baseline in the course report.** For the GECOS baseline, the dashboard averages predictions from three runs at each cell and time. Scoring that mean forecast gives **11.0196%** micro MAPE. The course report averages the three runs’ individual micro MAPE scores, giving **11.0544%**. The standalone TabICLv2 row also scores the mean forecast from three runs. [Model development and results](docs/research/gecos-0975-1439-summary.md)
+**GECOS baseline in the course report.** The dashboard and Table XIII of the final report both show a micro MAPE of **11.0196%** for GECOS. They average the predictions from three seeds at each cell and time before scoring the resulting forecast. Table XIV separately reports **11.0544%**, the mean of the three individual micro MAPE scores. The standalone TabICLv2 row also scores the mean forecast from three runs. [Model development and results](docs/research/gecos-0975-1439-summary.md)
 
 MAPE is mean absolute percentage error. MAE is mean absolute error in the original activity units. Micro scores give each valid observation equal weight, and macro scores give each cell equal weight. [Compare models in Traffic Lab](https://2026-fall-capstone-design.github.io/mobile-network-traffic-forecasting/#metrics-section)
 
